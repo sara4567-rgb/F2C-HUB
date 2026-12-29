@@ -1,7 +1,9 @@
 // Database connection and schema initialization using Node's built-in node:sqlite
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
+const bcrypt = require('bcryptjs');
 require('dotenv').config({ path: path.resolve(__dirname, '..', '.env') });
 const {
   ALLOWED_SKILLS,
@@ -9,14 +11,20 @@ const {
   normalizeSkillToken
 } = require('../src/constants/taxonomy');
 
-const dbPath = path.resolve(__dirname, '..', process.env.DB_PATH || './db/marketplace.db');
+const isVercel = Boolean(process.env.VERCEL);
+const configuredDbPath = process.env.DB_PATH;
+const dbPath = isVercel
+  ? (configuredDbPath && path.isAbsolute(configuredDbPath)
+      ? configuredDbPath
+      : path.join(os.tmpdir(), 'marketplace.db'))
+  : path.resolve(__dirname, '..', configuredDbPath || './db/marketplace.db');
 fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 
 const db = new DatabaseSync(dbPath);
 
-// Enable foreign keys and WAL mode for reliability
+// Enable foreign keys; use WAL locally and DELETE on ephemeral serverless /tmp storage
 db.exec('PRAGMA foreign_keys = ON;');
-db.exec('PRAGMA journal_mode = WAL;');
+db.exec(isVercel ? 'PRAGMA journal_mode = DELETE;' : 'PRAGMA journal_mode = WAL;');
 
 // Create core tables if they do not exist
 db.exec(`
@@ -91,5 +99,85 @@ function migrateTaxonomyKeys() {
 }
 
 migrateTaxonomyKeys();
+
+// Populate a fresh ephemeral Vercel /tmp database so the demo site has content out of the box
+function seedIfEmptyForServerless() {
+  if (!isVercel) return;
+
+  const { userCount } = db.prepare('SELECT COUNT(*) AS userCount FROM users').get();
+  if (userCount > 0) return;
+
+  const demoPasswordHash = bcrypt.hashSync('DemoUser123!', 10);
+  const insertUser = db.prepare(`
+    INSERT OR IGNORE INTO users (name, email, password_hash, role, bio)
+    VALUES (?, ?, ?, ?, ?)
+  `);
+
+  const sampleUsers = [
+    ['Nadia Mansouri', 'nadia@freelance.test', demoPasswordHash, 'freelancer', 'Senior UI/UX & brand designer crafting clean responsive interfaces and design systems.'],
+    ['Karim Benali', 'karim@freelance.test', demoPasswordHash, 'freelancer', 'Full-stack Node.js & SQLite developer building fast, secure web applications.'],
+    ['Yasmine Haddad', 'yasmine@freelance.test', demoPasswordHash, 'freelancer', 'Motion designer & frontend specialist focused on accessible, responsive landing pages.'],
+    ['Omar Ziani', 'omar@client.test', demoPasswordHash, 'client', 'Startup founder looking for vetted product design and web engineering.'],
+    ['Salma Khelifi', 'salma@client.test', demoPasswordHash, 'client', 'E-commerce owner scaling digital storefronts and content campaigns.']
+  ];
+
+  for (const user of sampleUsers) {
+    insertUser.run(...user);
+  }
+
+  const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD || '';
+  if (adminEmail && adminPassword.length >= 10) {
+    const adminName = (process.env.ADMIN_NAME || 'Platform Admin').trim();
+    const adminHash = bcrypt.hashSync(adminPassword, 12);
+    insertUser.run(adminName, adminEmail, adminHash, 'admin', 'Marketplace administrator');
+  }
+
+  const getUserId = db.prepare('SELECT id FROM users WHERE email = ?');
+  const nadiaId = getUserId.get('nadia@freelance.test')?.id;
+  const karimId = getUserId.get('karim@freelance.test')?.id;
+  const yasmineId = getUserId.get('yasmine@freelance.test')?.id;
+  const omarId = getUserId.get('omar@client.test')?.id;
+  const salmaId = getUserId.get('salma@client.test')?.id;
+
+  const { serviceCount } = db.prepare('SELECT COUNT(*) AS serviceCount FROM services').get();
+  if (serviceCount === 0 && nadiaId && karimId && yasmineId) {
+    const insertService = db.prepare(`
+      INSERT INTO services (freelancer_id, title, description, category, skills, price, delivery_days)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `);
+
+    const sampleServices = [
+      [karimId, 'Responsive HTML, CSS & Express Web App', 'I will build a clean, fast, and security-hardened web application with responsive layouts, REST API routes, and SQLite database storage tailored to your business workflow.', 'web_dev', 'html, css, javascript, nodejs, express, sqlite', 180, 5],
+      [nadiaId, 'Modern Brand Identity & Logo Design System', 'Complete brand package including an original vector logo, cohesive color palette, typography pairing, and social/web usage guidelines delivered cleanly.', 'branding', 'logo_design, branding, typography, figma, color_systems', 140, 4],
+      [yasmineId, 'High-Converting SaaS Landing Page UI & Code', 'Accessible, mobile-first landing page built in semantic HTML and modern CSS with keyboard-friendly navigation, crisp animations, and reduced-motion fallbacks.', 'web_dev', 'html, css, accessibility, ui_design, vanilla_js', 120, 3],
+      [nadiaId, 'Mobile & Web Dashboard UI/UX Prototype', 'User-centered wireframe and polished interactive prototype for your SaaS product or marketplace dashboard with clear hierarchy and responsive breakpoints.', 'ui_ux', 'figma, wireframing, ui_design, prototyping, design_systems', 220, 6],
+      [karimId, 'Node.js API Security Audit & Hardening', 'Full review and fix of authentication, bcrypt hashing, CSRF tokens, XSS prevention, Helmet headers, rate limiting, and SQLite parameterized queries.', 'web_dev', 'nodejs, express, security, sqlite, authentication', 150, 2],
+      [yasmineId, 'Animated Product Hero GIF & Micro-Interactions', 'Bespoke lightweight animated hero visual with a matching high-res still fallback for reduced-motion accessibility compliance.', 'video_motion', 'motion_graphics, gif_animation, css_motion, illustration', 95, 3],
+      [nadiaId, 'Technical Product Copywriting & UX Microcopy', 'Clear, persuasive landing page headlines, onboarding flows, and helpful error messages written for clarity and user trust.', 'writing_content', 'ux_writing, copywriting, landing_pages, product_messaging', 75, 2],
+      [karimId, 'SEO & Core Web Vitals Performance Optimization', 'Audit and optimize images, CSS delivery, semantic tags, and server caching so your site scores 95+ on Lighthouse performance and accessibility.', 'marketing_seo', 'seo, performance, accessibility, html, analytics', 110, 4]
+    ];
+
+    for (const s of sampleServices) {
+      insertService.run(...s);
+    }
+
+    const firstKarimService = db.prepare('SELECT id FROM services WHERE freelancer_id = ? LIMIT 1').get(karimId);
+    const firstNadiaService = db.prepare('SELECT id FROM services WHERE freelancer_id = ? LIMIT 1').get(nadiaId);
+    const insertMessage = db.prepare(`
+      INSERT INTO messages (service_id, freelancer_id, sender_user_id, sender_name, sender_email, body)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `);
+
+    if (firstKarimService && omarId) {
+      insertMessage.run(firstKarimService.id, karimId, omarId, 'Omar Ziani', 'omar@client.test', 'Hi Karim, we need an Express + SQLite portal for our local team with clean role permissions. Are you available this week?');
+    }
+    if (firstNadiaService && salmaId) {
+      insertMessage.run(firstNadiaService.id, nadiaId, salmaId, 'Salma Khelifi', 'salma@client.test', 'Hello Nadia! Loved your typography style. Can you refresh our boutique store logo and color system?');
+    }
+  }
+}
+
+seedIfEmptyForServerless();
 
 module.exports = db;

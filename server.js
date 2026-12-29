@@ -88,6 +88,10 @@ app.use((err, req, res, _next) => {
   return res.status(500).send('Internal Server Error');
 });
 
-app.listen(PORT, () => {
-  console.log(`Freelance Hub running at http://localhost:${PORT}`);
-});
+if (require.main === module && !process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`Freelance Hub running at http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;

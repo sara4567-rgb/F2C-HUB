@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Full-stack freelance marketplace built with HTML, CSS, Vanilla JS, Express, and SQLite",
   "main": "server.js",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
