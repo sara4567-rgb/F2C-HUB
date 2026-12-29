@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Moderation — FC Hub</title>
+  <script src="/js/theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <h1>Admin Moderation Panel</h1>
+        <p>Monitor users and services—block accounts or remove content safely.</p>
+      </div>
+    </section>
+
+    <div class="container section">
+      <div id="admin-alert" class="alert hidden" role="alert"></div>
+
+      <div id="admin-content" class="hidden">
+        <!-- Overview Stats -->
+        <div class="stats-grid">
+          <div class="card stat-card">
+            <div class="stat-value" id="stat-users">0</div>
+            <div class="stat-label">Total Users</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-value" id="stat-blocked">0</div>
+            <div class="stat-label">Blocked Users</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-value" id="stat-services">0</div>
+            <div class="stat-label">Published Services</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-value" id="stat-messages">0</div>
+            <div class="stat-label">Total Inquiries</div>
+          </div>
+        </div>
+
+        <!-- Users Management Table -->
+        <section class="card mb-2" aria-labelledby="users-heading">
+          <h2 id="users-heading">Manage Users</h2>
+          <div class="table-wrap mt-1">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Services</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Services Management Table -->
+        <section class="card" aria-labelledby="services-heading">
+          <h2 id="services-heading">Manage Services</h2>
+          <div class="table-wrap mt-1">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Freelancer</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Delivery</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="services-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>FC Hub — Freelance Marketplace</span>
+      <div class="footer-links">
+        <a href="/index.html">Home</a>
+        <a href="/search.html">Search Services</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

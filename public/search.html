@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search Services — FC Hub</title>
+  <script src="/js/theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <h1>Find Freelance Services</h1>
+        <p>Filter by category, skill, budget, or delivery speed—all filters stay saved in your URL.</p>
+      </div>
+    </section>
+
+    <div class="container search-layout">
+      <!-- Filter Sidebar -->
+      <aside class="card filter-panel" aria-label="Service filters">
+        <h2>Filters</h2>
+        <form id="filter-form">
+          <div class="form-group">
+            <label class="form-label" for="q">Keyword</label>
+            <input class="form-control" id="q" name="q" type="search" placeholder="e.g. logo, Node.js, landing...">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="category">Category</label>
+            <select class="form-control" id="category" name="category">
+              <option value="">All categories</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="skill">Skill</label>
+            <input class="form-control" id="skill" name="skill" type="text" placeholder="e.g. Figma, CSS, SQLite">
+          </div>
+
+          <div class="grid-split">
+            <div class="form-group">
+              <label class="form-label" for="minPrice">Min ($)</label>
+              <input class="form-control" id="minPrice" name="minPrice" type="number" min="1" placeholder="0">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="maxPrice">Max ($)</label>
+              <input class="form-control" id="maxPrice" name="maxPrice" type="number" min="1" placeholder="500">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="maxDelivery">Max delivery time</label>
+            <select class="form-control" id="maxDelivery" name="maxDelivery">
+              <option value="">Any delivery time</option>
+              <option value="2">Up to 2 days</option>
+              <option value="3">Up to 3 days</option>
+              <option value="5">Up to 5 days</option>
+              <option value="7">Up to 7 days</option>
+              <option value="14">Up to 14 days</option>
+            </select>
+          </div>
+
+          <div class="row-actions">
+            <button type="submit" class="btn btn-primary flex-1">Apply Filters</button>
+            <button type="button" id="reset-btn" class="btn btn-outline">Reset</button>
+          </div>
+        </form>
+      </aside>
+
+      <!-- Results Area -->
+      <section aria-label="Search results">
+        <div class="search-toolbar">
+          <p id="results-summary" class="section-subtitle">Loading services...</p>
+          <div class="inline-flex-center">
+            <label class="form-label m-0" for="sort">Sort by</label>
+            <select class="form-control w-auto" id="sort" name="sort">
+              <option value="newest">Newest</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+              <option value="fastest">Fastest Delivery</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="search-alert" class="alert hidden" role="alert"></div>
+        <div id="results-grid" class="grid-3"></div>
+        <nav id="pagination" class="pagination" aria-label="Search results pagination"></nav>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>FC Hub — Freelance Marketplace</span>
+      <div class="footer-links">
+        <a href="/index.html">Home</a>
+        <a href="/login.html">Log in</a>
+        <a href="/signup.html">Sign up</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script src="/js/search.js"></script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — FC Hub</title>
+  <script src="/js/theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <h1 id="dash-heading">Your Dashboard</h1>
+        <p id="dash-subtitle">Manage your services and messages securely.</p>
+      </div>
+    </section>
+
+    <div class="container section">
+      <div id="dash-alert" class="alert hidden" role="alert"></div>
+
+      <!-- Freelancer Workspace -->
+      <div id="freelancer-view" class="hidden">
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab-btn active" id="tab-services" role="tab" aria-selected="true">My Services</button>
+          <button type="button" class="tab-btn" id="tab-messages" role="tab" aria-selected="false">Messages Inbox</button>
+        </div>
+
+        <!-- Services Panel -->
+        <section id="panel-services" class="grid-2 align-start">
+          <div class="card">
+            <h2 id="form-title">Publish a New Service</h2>
+            <div id="service-form-alert" class="alert hidden" role="alert"></div>
+
+            <form id="service-form" novalidate>
+              <input type="hidden" id="edit-service-id" value="">
+
+              <div class="form-group">
+                <label class="form-label" for="svc-title">Service title</label>
+                <input class="form-control" id="svc-title" type="text" required minlength="5" maxlength="100" placeholder="e.g. Responsive Landing Page in HTML &amp; CSS">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="svc-category">Category</label>
+                <select class="form-control" id="svc-category" required></select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="svc-skills">Skills (comma-separated)</label>
+                <input class="form-control" id="svc-skills" type="text" required maxlength="200" placeholder="HTML, CSS, JavaScript, Node.js">
+              </div>
+
+              <div class="grid-split">
+                <div class="form-group">
+                  <label class="form-label" for="svc-price">Price (USD)</label>
+                  <input class="form-control" id="svc-price" type="number" min="5" max="50000" required placeholder="120">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="svc-delivery">Delivery (days)</label>
+                  <input class="form-control" id="svc-delivery" type="number" min="1" max="365" required placeholder="4">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="svc-description">Description</label>
+                <textarea class="form-control" id="svc-description" required minlength="20" maxlength="2000" placeholder="Explain deliverables, workflow, and what clients receive..."></textarea>
+              </div>
+
+              <div class="row-actions">
+                <button type="submit" id="save-service-btn" class="btn btn-primary">Publish Service</button>
+                <button type="button" id="cancel-edit-btn" class="btn btn-outline hidden">Cancel Edit</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>My Published Services</h2>
+            <div id="my-services-list" class="stack-gap mt-1"></div>
+          </div>
+        </section>
+
+        <!-- Messages Panel -->
+        <section id="panel-messages" class="hidden">
+          <div class="card">
+            <h2>Client Messages</h2>
+            <div id="inbox-list" class="stack-gap mt-1"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Client Workspace -->
+      <div id="client-view" class="hidden">
+        <div class="card mb-15">
+          <h2>Welcome, Client</h2>
+          <p class="section-subtitle mb-1">
+            Find trusted freelancers for your next project and track inquiries you sent.
+          </p>
+          <a href="/search.html" class="btn btn-accent">Search Freelance Services</a>
+        </div>
+
+        <div class="card">
+          <h2>Your Sent Inquiries</h2>
+          <div id="sent-messages-list" class="stack-gap mt-1"></div>
+        </div>
+      </div>
+
+      <!-- Admin Redirect Card if Admin visits Dashboard -->
+      <div id="admin-view" class="card hidden">
+        <h2>Administrator Account</h2>
+        <p class="section-subtitle mb-1">
+          Use the Admin Moderation Dashboard to manage users and published services.
+        </p>
+        <a href="/admin.html" class="btn btn-primary">Open Admin Panel →</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>FC Hub — Freelance Marketplace</span>
+      <div class="footer-links">
+        <a href="/index.html">Home</a>
+        <a href="/search.html">Search Services</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>
