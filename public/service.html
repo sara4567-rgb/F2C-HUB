@@ -3,94 +3,154 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Service Details — FC Hub</title>
+  <title>Service Details — F2C HUB</title>
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
   <script src="/js/theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css">
 </head>
-<body>
+<body data-page-title="meta.service_title">
   <header id="site-header" class="site-header"></header>
 
   <main class="container section">
     <p class="mb-125">
-      <a href="/search.html">← Back to Search</a>
+      <a href="/search.html" data-i18n="service.back_to_search">← Back to Search</a>
     </p>
 
     <div id="service-alert" class="alert hidden" role="alert"></div>
 
-    <div id="service-layout" class="grid-2 hidden">
+    <div id="service-layout" class="grid-2 align-start hidden">
       <!-- Left: Full Service Info -->
       <article class="card">
         <span id="svc-category" class="badge"></span>
-        <h1 id="svc-title" class="mt-075"></h1>
+        <h1 id="svc-title" class="mt-075" dir="auto"></h1>
 
         <div class="service-meta-strip">
           <div>
-            <small class="section-subtitle">Starting price</small>
+            <small class="section-subtitle" data-i18n="service.starting_price">Starting price</small>
             <div id="svc-price" class="service-price"></div>
           </div>
           <div>
-            <small class="section-subtitle">Delivery time</small>
+            <small class="section-subtitle" data-i18n="service.delivery_time">Delivery time</small>
             <div id="svc-delivery" class="fw-700"></div>
           </div>
           <div>
-            <small class="section-subtitle">Published</small>
+            <small class="section-subtitle" data-i18n="service.published">Published</small>
             <div id="svc-date" class="fw-600"></div>
           </div>
         </div>
 
-        <h2>About this service</h2>
-        <p id="svc-description" class="pre-line"></p>
+        <h2 data-i18n="service.about_service">About this service</h2>
+        <p id="svc-description" class="pre-line" dir="auto"></p>
 
-        <h3 class="mt-15">Skills included</h3>
+        <h3 class="mt-15" data-i18n="service.skills_included">Skills included</h3>
         <div id="svc-skills" class="skill-tags mb-15"></div>
 
         <div class="divider-top">
-          <h3>About the freelancer</h3>
-          <p id="svc-freelancer-name" class="fw-700 mb-025"></p>
-          <p id="svc-freelancer-bio" class="section-subtitle"></p>
+          <h3 data-i18n="service.about_freelancer">About the freelancer</h3>
+          <p id="svc-freelancer-name" class="fw-700 mb-025" dir="auto"></p>
+          <p id="svc-freelancer-bio" class="section-subtitle" dir="auto"></p>
         </div>
       </article>
 
-      <!-- Right: Contact Form -->
-      <aside class="card" aria-labelledby="contact-heading">
-        <h2 id="contact-heading">Contact Freelancer</h2>
-        <p class="section-subtitle mb-125">
-          Describe your project goals, timeline, and requirements.
-        </p>
-
-        <div id="contact-alert" class="alert hidden" role="alert"></div>
-
-        <form id="contact-form" novalidate>
-          <div class="form-group">
-            <label class="form-label" for="sender_name">Your name</label>
-            <input class="form-control" id="sender_name" name="sender_name" type="text" required minlength="2" maxlength="80" placeholder="Your full name">
+      <!-- Right: Edahabia Payment Order + Contact Form -->
+      <div class="stack-gap">
+        <aside class="edahabia-card" aria-labelledby="payment-heading">
+          <div class="edahabia-header">
+            <h2 id="payment-heading" class="m-0" data-i18n="payment.heading">Order &amp; Pay with Edahabia</h2>
+            <span class="edahabia-chip-badge" data-i18n="payment.badge">Edahabia Card · DZD</span>
           </div>
 
-          <div class="form-group">
-            <label class="form-label" for="sender_email">Your email</label>
-            <input class="form-control" id="sender_email" name="sender_email" type="email" required maxlength="120" placeholder="you@example.com">
+          <div class="order-summary-line">
+            <span data-i18n="payment.amount_label">Total amount</span>
+            <span id="order-amount" class="service-price"></span>
           </div>
 
-          <div class="form-group">
-            <label class="form-label" for="message_body">Message</label>
-            <textarea class="form-control" id="message_body" name="body" required minlength="10" maxlength="1500" placeholder="Share details about your project scope and timeline..."></textarea>
-          </div>
+          <div id="order-alert" class="alert hidden" role="alert"></div>
+          <div id="order-ref-output" class="order-ref-box hidden"></div>
 
-          <button type="submit" id="send-btn" class="btn btn-accent">Send Inquiry</button>
-        </form>
-      </aside>
+          <form id="order-form" novalidate>
+            <div class="form-group">
+              <span class="form-label" data-i18n="payment.method_label">Payment method</span>
+              <div class="payment-method-grid">
+                <label class="payment-option">
+                  <input type="radio" name="payment_method" value="edahabia" checked>
+                  <span data-i18n="payment.method_edahabia">Edahabia Card (Algérie Poste)</span>
+                </label>
+                <label class="payment-option">
+                  <input type="radio" name="payment_method" value="baridimob">
+                  <span data-i18n="payment.method_baridimob">BaridiMob Transfer</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="buyer_name" data-i18n="payment.buyer_name">Full name</label>
+              <input class="form-control" id="buyer_name" name="buyer_name" type="text" required minlength="2" maxlength="80" data-i18n-placeholder="payment.buyer_name_ph" placeholder="Your full name">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="buyer_email" data-i18n="payment.buyer_email">Email address</label>
+              <input class="form-control" id="buyer_email" name="buyer_email" type="email" required maxlength="120" data-i18n-placeholder="payment.buyer_email_ph" placeholder="you@example.com">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="receipt_ref" data-i18n="payment.receipt_ref">Transaction reference (optional)</label>
+              <input class="form-control" id="receipt_ref" name="receipt_ref" type="text" maxlength="64" data-i18n-placeholder="payment.receipt_ref_ph" placeholder="e.g. BaridiMob/Edahabia receipt ID">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="project_notes" data-i18n="payment.notes_label">Project notes (optional)</label>
+              <textarea class="form-control" id="project_notes" name="project_notes" maxlength="1000" data-i18n-placeholder="payment.notes_ph" placeholder="Briefly describe what you need delivered..."></textarea>
+            </div>
+
+            <p class="payment-note" data-i18n="payment.security_note">
+              Security notice: For your protection, F2C HUB never asks for or stores card numbers, expiry dates, or CVV codes. This creates a verified order request ready for SATIM / Chargily Pay gateway confirmation or manual BaridiMob verification.
+            </p>
+
+            <button type="submit" id="order-btn" class="btn btn-gold" data-i18n="payment.submit_btn">Confirm Order with Edahabia</button>
+          </form>
+        </aside>
+
+        <aside class="card" aria-labelledby="contact-heading">
+          <h2 id="contact-heading" data-i18n="service.contact_heading">Contact Freelancer</h2>
+          <p class="section-subtitle mb-125" data-i18n="service.contact_subtitle">
+            Describe your project goals, timeline, and requirements.
+          </p>
+
+          <div id="contact-alert" class="alert hidden" role="alert"></div>
+
+          <form id="contact-form" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="sender_name" data-i18n="service.sender_name">Your name</label>
+              <input class="form-control" id="sender_name" name="sender_name" type="text" required minlength="2" maxlength="80" data-i18n-placeholder="service.sender_name_ph" placeholder="Your full name">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="sender_email" data-i18n="service.sender_email">Your email</label>
+              <input class="form-control" id="sender_email" name="sender_email" type="email" required maxlength="120" data-i18n-placeholder="service.sender_email_ph" placeholder="you@example.com">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="message_body" data-i18n="service.message_label">Message</label>
+              <textarea class="form-control" id="message_body" name="body" required minlength="10" maxlength="1500" data-i18n-placeholder="service.message_ph" placeholder="Share details about your project scope and timeline..."></textarea>
+            </div>
+
+            <button type="submit" id="send-btn" class="btn btn-accent" data-i18n="service.send_btn">Send Inquiry</button>
+          </form>
+        </aside>
+      </div>
     </div>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>FC Hub — Freelance Marketplace</span>
+      <span data-i18n="meta.footer_text">F2C HUB — Algerian Freelance Marketplace (DZD &amp; Edahabia)</span>
       <div class="footer-links">
-        <a href="/index.html">Home</a>
-        <a href="/search.html">Search Services</a>
+        <a href="/index.html" data-i18n="nav.home">Home</a>
+        <a href="/search.html" data-i18n="nav.search">Search Services</a>
       </div>
     </div>
   </footer>
@@ -98,6 +158,7 @@
   <script src="/js/i18n.js"></script>
   <script src="/js/api.js"></script>
   <script src="/js/navbar.js"></script>
+  <script src="/js/assistant.js"></script>
   <script src="/js/service.js"></script>
 </body>
 </html>

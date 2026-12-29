@@ -14,13 +14,15 @@ router.get('/overview', (req, res) => {
   const blockedUsers = db.prepare('SELECT COUNT(*) AS count FROM users WHERE is_blocked = 1').get().count;
   const totalServices = db.prepare('SELECT COUNT(*) AS count FROM services').get().count;
   const totalMessages = db.prepare('SELECT COUNT(*) AS count FROM messages').get().count;
+  const totalOrders = db.prepare('SELECT COUNT(*) AS count FROM orders').get().count;
 
   res.json({
     stats: {
       totalUsers,
       blockedUsers,
       totalServices,
-      totalMessages
+      totalMessages,
+      totalOrders
     }
   });
 });
@@ -136,6 +138,22 @@ router.delete('/services/:id', (req, res) => {
 
   db.prepare('DELETE FROM services WHERE id = ?').run(id);
   return res.json({ message: 'Service deleted by admin.', code: 'messages.admin_service_deleted' });
+});
+
+router.get('/orders', (req, res) => {
+  const orders = db
+    .prepare(
+      `SELECT o.id, o.order_ref, o.buyer_name, o.buyer_email, o.amount_dzd,
+              o.payment_method, o.payment_status, o.receipt_ref, o.created_at,
+              s.title AS service_title, u.name AS freelancer_name
+       FROM orders o
+       JOIN services s ON s.id = o.service_id
+       JOIN users u ON u.id = o.freelancer_id
+       ORDER BY o.created_at DESC, o.id DESC`
+    )
+    .all();
+
+  res.json({ orders });
 });
 
 module.exports = router;

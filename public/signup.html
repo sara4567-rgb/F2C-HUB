@@ -3,67 +3,69 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sign Up — FC Hub</title>
+  <title>Sign Up — F2C HUB</title>
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
   <script src="/js/theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css">
 </head>
-<body>
+<body data-page-title="meta.signup_title">
   <header id="site-header" class="site-header"></header>
 
   <main class="container">
     <section class="card form-card" aria-labelledby="signup-heading">
-      <h1 id="signup-heading">Create your account</h1>
-      <p class="section-subtitle">Join FC Hub as a client looking to hire, or a freelancer offering services.</p>
+      <h1 id="signup-heading" data-i18n="auth.signup_heading">Create your account</h1>
+      <p class="section-subtitle" data-i18n="auth.signup_subtitle">Join F2C HUB as a client looking to hire, or a freelancer offering services in DZD.</p>
 
       <div id="auth-alert" class="alert hidden" role="alert"></div>
 
       <form id="signup-form" novalidate>
         <div class="form-group">
-          <label class="form-label" for="name">Full name</label>
-          <input class="form-control" id="name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="80" placeholder="e.g. Nadia Mansouri">
+          <label class="form-label" for="name" data-i18n="auth.name_label">Full name</label>
+          <input class="form-control" id="name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="80" data-i18n-placeholder="auth.name_ph" placeholder="e.g. Nadia Mansouri">
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="email">Email address</label>
-          <input class="form-control" id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+          <label class="form-label" for="email" data-i18n="auth.email_label">Email address</label>
+          <input class="form-control" id="email" name="email" type="email" autocomplete="email" required data-i18n-placeholder="auth.email_ph" placeholder="you@example.com">
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="role">I want to join as</label>
+          <label class="form-label" for="role" data-i18n="auth.role_label">I want to join as</label>
           <select class="form-control" id="role" name="role" required>
-            <option value="client">Client (Hire freelancers)</option>
-            <option value="freelancer">Freelancer (Publish my services)</option>
+            <option value="client" data-i18n="auth.role_client">Client (Hire freelancers)</option>
+            <option value="freelancer" data-i18n="auth.role_freelancer">Freelancer (Publish my services)</option>
           </select>
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="bio">Short bio (optional)</label>
-          <textarea class="form-control" id="bio" name="bio" maxlength="300" placeholder="Briefly describe your skills or what you are building..."></textarea>
+          <label class="form-label" for="bio" data-i18n="auth.bio_label">Short bio (optional)</label>
+          <textarea class="form-control" id="bio" name="bio" maxlength="300" data-i18n-placeholder="auth.bio_ph" placeholder="Briefly describe your skills or what you are building..."></textarea>
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="password">Password (min 8 characters)</label>
-          <input class="form-control" id="password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="At least 8 characters">
+          <label class="form-label" for="password" data-i18n="auth.password_new_label">Password (min 8 characters)</label>
+          <input class="form-control" id="password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" data-i18n-placeholder="auth.password_new_ph" placeholder="At least 8 characters">
         </div>
 
-        <button class="btn btn-accent" type="submit" id="submit-btn">Create account</button>
+        <button class="btn btn-accent" type="submit" id="submit-btn" data-i18n="auth.signup_btn">Create account</button>
       </form>
 
       <p class="section-subtitle mt-125">
-        Already have an account? <a href="/login.html">Log in</a>
+        <span data-i18n="auth.have_account">Already have an account?</span>
+        <a href="/login.html" data-i18n="auth.login_link">Log in</a>
       </p>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>FC Hub — Freelance Marketplace</span>
+      <span data-i18n="meta.footer_text">F2C HUB — Algerian Freelance Marketplace (DZD &amp; Edahabia)</span>
       <div class="footer-links">
-        <a href="/index.html">Home</a>
-        <a href="/search.html">Search Services</a>
+        <a href="/index.html" data-i18n="nav.home">Home</a>
+        <a href="/search.html" data-i18n="nav.search">Search Services</a>
       </div>
     </div>
   </footer>
@@ -71,6 +73,7 @@
   <script src="/js/i18n.js"></script>
   <script src="/js/api.js"></script>
   <script src="/js/navbar.js"></script>
+  <script src="/js/assistant.js"></script>
   <script src="/js/auth.js"></script>
 </body>
 </html>

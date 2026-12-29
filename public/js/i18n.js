@@ -71,14 +71,16 @@
   function formatPrice(amount) {
     var num = Number(amount);
     if (!Number.isFinite(num)) return String(amount || '');
+    var rounded = Math.round(num);
     try {
-      return new Intl.NumberFormat(LOCALE_TAGS[currentLang] || 'en-US', {
-        style: 'currency',
-        currency: 'USD',
+      var formattedNum = new Intl.NumberFormat(LOCALE_TAGS[currentLang] || 'en-US', {
         maximumFractionDigits: 0
-      }).format(num);
+      }).format(rounded);
+      if (currentLang === 'ar') return formattedNum + ' د.ج';
+      if (currentLang === 'fr') return formattedNum + ' DA';
+      return formattedNum + ' DZD';
     } catch {
-      return '$' + num;
+      return currentLang === 'ar' ? rounded + ' د.ج' : rounded + ' DZD';
     }
   }
 

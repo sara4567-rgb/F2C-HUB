@@ -110,18 +110,22 @@
 
     var container = window.FHApi.el('div', 'container navbar');
 
-    // Brand logo + name
+    // Brand logo + name (F2C HUB)
     var brand = document.createElement('a');
     brand.href = '/index.html';
     brand.className = 'brand-link';
     var logoImg = document.createElement('img');
-    logoImg.src = '/assets/logo.png';
-    logoImg.alt = 'FC Hub';
-    logoImg.className = 'brand-logo';
-    var brandText = document.createElement('span');
-    brandText.textContent = t('meta.brand_prefix') + ' ';
+    logoImg.src = '/assets/logo.svg';
+    logoImg.alt = 'F2C HUB';
+    logoImg.className = 'brand-logo-svg';
+    var brandText = window.FHApi.el('span', 'brand-wordmark');
+    brandText.setAttribute('dir', 'ltr');
+    var f2cSpan = document.createElement('span');
+    f2cSpan.appendChild(document.createTextNode('F'));
+    f2cSpan.appendChild(window.FHApi.el('span', 'brand-two', '2'));
+    f2cSpan.appendChild(document.createTextNode('C'));
     var brandAccent = window.FHApi.el('span', 'brand-accent', t('meta.brand_accent'));
-    brandText.appendChild(brandAccent);
+    brandText.append(f2cSpan, brandAccent);
     brand.append(logoImg, brandText);
 
     // Collapsible navigation links
@@ -347,9 +351,8 @@
     rightMeta.appendChild(el('div', 'service-price', window.FHApi.formatPrice(service.price)));
     var viewLink = document.createElement('a');
     viewLink.href = '/service.html?id=' + encodeURIComponent(service.id);
+    viewLink.className = 'view-details-link';
     viewLink.textContent = t('service.view_details');
-    viewLink.style.fontSize = '0.84rem';
-    viewLink.style.fontWeight = '600';
     rightMeta.appendChild(viewLink);
 
     meta.append(leftMeta, rightMeta);

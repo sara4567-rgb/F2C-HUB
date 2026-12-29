@@ -1,4 +1,4 @@
-// Home page controller: renders navbar, quick categories, and latest featured services
+// Home page controller: renders navbar, translated categories, and latest featured services
 document.addEventListener('DOMContentLoaded', async () => {
   await window.FHUI.renderNavbar();
 
@@ -6,33 +6,31 @@ document.addEventListener('DOMContentLoaded', async () => {
   const servicesGrid = document.getElementById('featured-services');
   const homeAlert = document.getElementById('home-alert');
 
-  const categoryDescriptions = {
-    'Web Development': 'HTML, CSS, JavaScript, Node.js APIs, and SQLite applications.',
-    'UI/UX Design': 'Wireframes, design systems, and mobile-first user interfaces.',
-    'Design & Branding': 'Logos, typography, color palettes, and visual brand identities.',
-    'Video & Motion': 'Hero animations, GIF assets, and interactive motion graphics.',
-    'Writing & Content': 'UX copywriting, landing page messaging, and product docs.',
-    'Marketing & SEO': 'Technical SEO, Core Web Vitals optimization, and growth audits.'
-  };
+  let cachedData = null;
 
-  try {
-    const data = await window.FHApi.apiRequest('/api/services?limit=6&sort=newest');
+  function t(key, params) {
+    return window.FHI18n ? window.FHI18n.t(key, params) : key;
+  }
 
-    if (categoryGrid && Array.isArray(data.categories)) {
+  function renderHomeContent() {
+    if (!cachedData) return;
+
+    if (categoryGrid && Array.isArray(cachedData.categories)) {
       categoryGrid.textContent = '';
-      data.categories.forEach((cat) => {
+      cachedData.categories.forEach((cat) => {
         const card = window.FHApi.el('a', 'card service-card');
         card.href = `/search.html?category=${encodeURIComponent(cat)}`;
 
         const inner = window.FHApi.el('div');
-        inner.appendChild(window.FHApi.el('h3', 'service-title', cat));
+        const label = window.FHI18n ? window.FHI18n.tCategory(cat) : cat;
+        const descKey = `home.category_desc.${cat}`;
+        const descText = t(descKey);
+
+        inner.appendChild(window.FHApi.el('h3', 'service-title', label));
         inner.appendChild(
-          window.FHApi.el('p', 'service-desc', categoryDescriptions[cat] || 'Browse services in this category.')
+          window.FHApi.el('p', 'service-desc', descText !== descKey ? descText : '')
         );
-        const cta = window.FHApi.el('span', '', 'Browse category →');
-        cta.style.fontWeight = '600';
-        cta.style.fontSize = '0.88rem';
-        cta.style.color = 'var(--primary)';
+        const cta = window.FHApi.el('span', 'category-cta', t('home.browse_category'));
 
         card.append(inner, cta);
         categoryGrid.appendChild(card);
@@ -41,14 +39,21 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (servicesGrid) {
       servicesGrid.textContent = '';
-      if (!data.services || data.services.length === 0) {
-        servicesGrid.appendChild(window.FHApi.el('p', 'section-subtitle', 'No services published yet.'));
+      if (!cachedData.services || cachedData.services.length === 0) {
+        servicesGrid.appendChild(window.FHApi.el('p', 'section-subtitle', t('home.no_services')));
       } else {
-        data.services.forEach((svc) => {
+        cachedData.services.forEach((svc) => {
           servicesGrid.appendChild(window.FHUI.createServiceCard(svc));
         });
       }
     }
+  }
+
+  window.addEventListener('fh:langchange', renderHomeContent);
+
+  try {
+    cachedData = await window.FHApi.apiRequest('/api/services?limit=6&sort=newest');
+    renderHomeContent();
   } catch (err) {
     window.FHApi.showAlert(homeAlert, err.message, 'error');
   }

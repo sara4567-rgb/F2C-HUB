@@ -16,6 +16,24 @@ function escapeLike(str) {
   return str.replace(/[\\%_]/g, '\\$&');
 }
 
+// Map common Arabic/French search keywords to canonical taxonomy terms so multilingual searches match results
+const MULTILINGUAL_SEARCH_ALIASES = [
+  { re: /(موقع|مواقع|ويب|تطوير|برمجة|تطبيق|مشروع إلكتروني|متجر إلكتروني|site web|développement|application)/i, token: 'web_dev' },
+  { re: /(واجهة|واجهات|تجربة مستخدم|نموذج|تخطيط|maquette|prototypage)/i, token: 'ui_ux' },
+  { re: /(شعار|شعارات|لوغو|هوية|تصميم|براند|identité|marque)/i, token: 'branding' },
+  { re: /(فيديو|موشن|تحريك|أنيميشن|vidéo|animation)/i, token: 'video_motion' },
+  { re: /(كتابة|محتوى|نصوص|مقال|تدوين|rédaction|contenu)/i, token: 'writing_content' },
+  { re: /(تسويق|سيو|تحسين محركات البحث|أداء|سرعة)/i, token: 'marketing_seo' },
+  { re: /(حماية|أمان|أمن|sécurité)/i, token: 'security' }
+];
+
+function resolveSearchAlias(query) {
+  for (const entry of MULTILINGUAL_SEARCH_ALIASES) {
+    if (entry.re.test(query)) return entry.token;
+  }
+  return null;
+}
+
 // Public search endpoint with server-side filtering, sorting, and pagination
 router.get('/services', (req, res) => {
   const q = cleanText(req.query.q || '', 100);
@@ -36,10 +54,19 @@ router.get('/services', (req, res) => {
 
   if (q) {
     const pattern = `%${escapeLike(q.toLowerCase())}%`;
-    whereClauses.push(
-      "(LOWER(s.title) LIKE ? ESCAPE '\\' OR LOWER(s.description) LIKE ? ESCAPE '\\' OR LOWER(s.skills) LIKE ? ESCAPE '\\' OR LOWER(s.category) LIKE ? ESCAPE '\\' OR LOWER(u.name) LIKE ? ESCAPE '\\')"
-    );
-    params.push(pattern, pattern, pattern, pattern, pattern);
+    const aliasToken = resolveSearchAlias(q);
+    if (aliasToken) {
+      const aliasPattern = `%${escapeLike(aliasToken)}%`;
+      whereClauses.push(
+        "(LOWER(s.title) LIKE ? ESCAPE '\\' OR LOWER(s.description) LIKE ? ESCAPE '\\' OR LOWER(s.skills) LIKE ? ESCAPE '\\' OR LOWER(s.category) LIKE ? ESCAPE '\\' OR LOWER(u.name) LIKE ? ESCAPE '\\' OR LOWER(s.category) LIKE ? ESCAPE '\\' OR LOWER(s.skills) LIKE ? ESCAPE '\\')"
+      );
+      params.push(pattern, pattern, pattern, pattern, pattern, aliasPattern, aliasPattern);
+    } else {
+      whereClauses.push(
+        "(LOWER(s.title) LIKE ? ESCAPE '\\' OR LOWER(s.description) LIKE ? ESCAPE '\\' OR LOWER(s.skills) LIKE ? ESCAPE '\\' OR LOWER(s.category) LIKE ? ESCAPE '\\' OR LOWER(u.name) LIKE ? ESCAPE '\\')"
+      );
+      params.push(pattern, pattern, pattern, pattern, pattern);
+    }
   }
 
   if (rawCategory) {

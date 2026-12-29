@@ -72,11 +72,30 @@ db.exec(`
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
 
+  CREATE TABLE IF NOT EXISTS orders (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_ref TEXT NOT NULL UNIQUE,
+    service_id INTEGER NOT NULL REFERENCES services(id) ON DELETE CASCADE,
+    freelancer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    buyer_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    buyer_name TEXT NOT NULL,
+    buyer_email TEXT NOT NULL,
+    amount_dzd INTEGER NOT NULL CHECK(amount_dzd > 0),
+    payment_method TEXT NOT NULL CHECK(payment_method IN ('edahabia', 'baridimob')),
+    payment_status TEXT NOT NULL DEFAULT 'pending_confirmation' CHECK(payment_status IN ('pending_confirmation', 'paid', 'cancelled')),
+    receipt_ref TEXT NOT NULL DEFAULT '',
+    project_notes TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+
   CREATE INDEX IF NOT EXISTS idx_services_category ON services(category);
   CREATE INDEX IF NOT EXISTS idx_services_price ON services(price);
   CREATE INDEX IF NOT EXISTS idx_services_freelancer ON services(freelancer_id);
   CREATE INDEX IF NOT EXISTS idx_messages_freelancer ON messages(freelancer_id);
   CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);
+  CREATE INDEX IF NOT EXISTS idx_orders_freelancer ON orders(freelancer_id);
+  CREATE INDEX IF NOT EXISTS idx_orders_buyer ON orders(buyer_user_id);
 `);
 
 // Upgrade any existing legacy category/skill labels in SQLite to canonical keys without losing data
@@ -99,6 +118,18 @@ function migrateTaxonomyKeys() {
 }
 
 migrateTaxonomyKeys();
+
+// Convert any legacy small USD prices (< 500) to realistic DZD values once without losing user edits
+function migrateLegacyUsdPricesToDzd() {
+  const rows = db.prepare('SELECT id, price FROM services WHERE price < 500').all();
+  const updatePrice = db.prepare("UPDATE services SET price = ?, updated_at = datetime('now') WHERE id = ?");
+  for (const row of rows) {
+    const converted = Math.max(500, Math.round((row.price * 135) / 500) * 500);
+    updatePrice.run(converted, row.id);
+  }
+}
+
+migrateLegacyUsdPricesToDzd();
 
 // Populate a fresh ephemeral Vercel /tmp database so the demo site has content out of the box
 function seedIfEmptyForServerless() {
@@ -148,14 +179,14 @@ function seedIfEmptyForServerless() {
     `);
 
     const sampleServices = [
-      [karimId, 'Responsive HTML, CSS & Express Web App', 'I will build a clean, fast, and security-hardened web application with responsive layouts, REST API routes, and SQLite database storage tailored to your business workflow.', 'web_dev', 'html, css, javascript, nodejs, express, sqlite', 180, 5],
-      [nadiaId, 'Modern Brand Identity & Logo Design System', 'Complete brand package including an original vector logo, cohesive color palette, typography pairing, and social/web usage guidelines delivered cleanly.', 'branding', 'logo_design, branding, typography, figma, color_systems', 140, 4],
-      [yasmineId, 'High-Converting SaaS Landing Page UI & Code', 'Accessible, mobile-first landing page built in semantic HTML and modern CSS with keyboard-friendly navigation, crisp animations, and reduced-motion fallbacks.', 'web_dev', 'html, css, accessibility, ui_design, vanilla_js', 120, 3],
-      [nadiaId, 'Mobile & Web Dashboard UI/UX Prototype', 'User-centered wireframe and polished interactive prototype for your SaaS product or marketplace dashboard with clear hierarchy and responsive breakpoints.', 'ui_ux', 'figma, wireframing, ui_design, prototyping, design_systems', 220, 6],
-      [karimId, 'Node.js API Security Audit & Hardening', 'Full review and fix of authentication, bcrypt hashing, CSRF tokens, XSS prevention, Helmet headers, rate limiting, and SQLite parameterized queries.', 'web_dev', 'nodejs, express, security, sqlite, authentication', 150, 2],
-      [yasmineId, 'Animated Product Hero GIF & Micro-Interactions', 'Bespoke lightweight animated hero visual with a matching high-res still fallback for reduced-motion accessibility compliance.', 'video_motion', 'motion_graphics, gif_animation, css_motion, illustration', 95, 3],
-      [nadiaId, 'Technical Product Copywriting & UX Microcopy', 'Clear, persuasive landing page headlines, onboarding flows, and helpful error messages written for clarity and user trust.', 'writing_content', 'ux_writing, copywriting, landing_pages, product_messaging', 75, 2],
-      [karimId, 'SEO & Core Web Vitals Performance Optimization', 'Audit and optimize images, CSS delivery, semantic tags, and server caching so your site scores 95+ on Lighthouse performance and accessibility.', 'marketing_seo', 'seo, performance, accessibility, html, analytics', 110, 4]
+      [karimId, 'Responsive HTML, CSS & Express Web App', 'I will build a clean, fast, and security-hardened web application with responsive layouts, REST API routes, and SQLite database storage tailored to your business workflow.', 'web_dev', 'html, css, javascript, nodejs, express, sqlite', 25000, 5],
+      [nadiaId, 'Modern Brand Identity & Logo Design System', 'Complete brand package including an original vector logo, cohesive color palette, typography pairing, and social/web usage guidelines delivered cleanly.', 'branding', 'logo_design, branding, typography, figma, color_systems', 18000, 4],
+      [yasmineId, 'High-Converting SaaS Landing Page UI & Code', 'Accessible, mobile-first landing page built in semantic HTML and modern CSS with keyboard-friendly navigation, crisp animations, and reduced-motion fallbacks.', 'web_dev', 'html, css, accessibility, ui_design, vanilla_js', 16000, 3],
+      [nadiaId, 'Mobile & Web Dashboard UI/UX Prototype', 'User-centered wireframe and polished interactive prototype for your SaaS product or marketplace dashboard with clear hierarchy and responsive breakpoints.', 'ui_ux', 'figma, wireframing, ui_design, prototyping, design_systems', 30000, 6],
+      [karimId, 'Node.js API Security Audit & Hardening', 'Full review and fix of authentication, bcrypt hashing, CSRF tokens, XSS prevention, Helmet headers, rate limiting, and SQLite parameterized queries.', 'web_dev', 'nodejs, express, security, sqlite, authentication', 20000, 2],
+      [yasmineId, 'Animated Product Hero GIF & Micro-Interactions', 'Bespoke lightweight animated hero visual with a matching high-res still fallback for reduced-motion accessibility compliance.', 'video_motion', 'motion_graphics, gif_animation, css_motion, illustration', 12000, 3],
+      [nadiaId, 'Technical Product Copywriting & UX Microcopy', 'Clear, persuasive landing page headlines, onboarding flows, and helpful error messages written for clarity and user trust.', 'writing_content', 'ux_writing, copywriting, landing_pages, product_messaging', 9500, 2],
+      [karimId, 'SEO & Core Web Vitals Performance Optimization', 'Audit and optimize images, CSS delivery, semantic tags, and server caching so your site scores 95+ on Lighthouse performance and accessibility.', 'marketing_seo', 'seo, performance, accessibility, html, analytics', 14500, 4]
     ];
 
     for (const s of sampleServices) {

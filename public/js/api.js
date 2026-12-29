@@ -93,7 +93,7 @@ function el(tag, className, text) {
 
 function formatPrice(amount) {
   if (window.FHI18n) return window.FHI18n.formatPrice(amount);
-  return `$${amount}`;
+  return `${amount} DZD`;
 }
 
 function formatDate(isoStr) {

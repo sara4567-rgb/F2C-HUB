@@ -81,8 +81,8 @@ function validateService(body) {
   }
   const skills = skillKeys.join(', ');
 
-  if (!price || price < 5 || price > 50000) {
-    return { error: 'Price must be a whole number between $5 and $50,000.', code: 'errors.price_range' };
+  if (!price || price < 500 || price > 5000000) {
+    return { error: 'Price must be a whole number between 500 and 5,000,000 DZD.', code: 'errors.price_range' };
   }
   if (!deliveryDays || deliveryDays < 1 || deliveryDays > 365) {
     return { error: 'Delivery time must be between 1 and 365 days.', code: 'errors.delivery_range' };
@@ -105,6 +105,44 @@ function validateMessage(body) {
   return { data: { serviceId, senderName, senderEmail, body: messageBody } };
 }
 
+function validateOrder(body) {
+  // Security guardrail: reject any raw payment card data immediately
+  const forbiddenFields = ['card_number', 'cardNumber', 'pan', 'cvv', 'cvc', 'pin', 'expiry', 'exp_date'];
+  for (const field of forbiddenFields) {
+    if (body && Object.prototype.hasOwnProperty.call(body, field) && body[field]) {
+      return {
+        error: 'For your security, never submit card numbers, expiry dates, or CVV codes.',
+        code: 'errors.card_data_forbidden'
+      };
+    }
+  }
+
+  const serviceId = parsePositiveInt(body?.service_id);
+  const paymentMethod = cleanText(body?.payment_method || 'edahabia', 20).toLowerCase();
+  const buyerName = cleanText(body?.buyer_name, 80);
+  const buyerEmail = cleanText(body?.buyer_email, 120).toLowerCase();
+  const receiptRef = cleanText(body?.receipt_ref || '', 64);
+  const projectNotes = cleanText(body?.project_notes || '', 1000);
+
+  if (!serviceId) return { error: 'Invalid service ID.', code: 'errors.service_id_invalid' };
+  if (paymentMethod !== 'edahabia' && paymentMethod !== 'baridimob') {
+    return { error: 'Please choose Edahabia or BaridiMob.', code: 'errors.payment_method_invalid' };
+  }
+  if (buyerName.length < 2) return { error: 'Your name must be at least 2 characters.', code: 'errors.sender_name_min' };
+  if (!EMAIL_RE.test(buyerEmail)) return { error: 'Please provide a valid contact email.', code: 'errors.contact_email_invalid' };
+
+  return {
+    data: {
+      serviceId,
+      paymentMethod,
+      buyerName,
+      buyerEmail,
+      receiptRef,
+      projectNotes
+    }
+  };
+}
+
 module.exports = {
   ALLOWED_CATEGORIES,
   ALLOWED_SKILLS,
@@ -113,5 +151,6 @@ module.exports = {
   validateSignup,
   validateLogin,
   validateService,
-  validateMessage
+  validateMessage,
+  validateOrder
 };

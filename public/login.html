@@ -3,49 +3,51 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Log In — FC Hub</title>
+  <title>Log In — F2C HUB</title>
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
   <script src="/js/theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css">
 </head>
-<body>
+<body data-page-title="meta.login_title">
   <header id="site-header" class="site-header"></header>
 
   <main class="container">
     <section class="card form-card" aria-labelledby="login-heading">
-      <h1 id="login-heading">Welcome back</h1>
-      <p class="section-subtitle">Log in to manage your services, messages, or marketplace account.</p>
+      <h1 id="login-heading" data-i18n="auth.login_heading">Welcome back</h1>
+      <p class="section-subtitle" data-i18n="auth.login_subtitle">Log in to manage your services, messages, orders, or marketplace account.</p>
 
       <div id="auth-alert" class="alert hidden" role="alert"></div>
 
       <form id="login-form" novalidate>
         <div class="form-group">
-          <label class="form-label" for="email">Email address</label>
-          <input class="form-control" id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+          <label class="form-label" for="email" data-i18n="auth.email_label">Email address</label>
+          <input class="form-control" id="email" name="email" type="email" autocomplete="email" required data-i18n-placeholder="auth.email_ph" placeholder="you@example.com">
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="password">Password</label>
-          <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password">
+          <label class="form-label" for="password" data-i18n="auth.password_label">Password</label>
+          <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required data-i18n-placeholder="auth.password_ph" placeholder="Enter your password">
         </div>
 
-        <button class="btn btn-primary" type="submit" id="submit-btn">Log in</button>
+        <button class="btn btn-primary" type="submit" id="submit-btn" data-i18n="auth.login_btn">Log in</button>
       </form>
 
       <p class="section-subtitle mt-125">
-        New to FC Hub? <a href="/signup.html">Create an account</a>
+        <span data-i18n="auth.new_here">New to F2C HUB?</span>
+        <a href="/signup.html" data-i18n="auth.create_account_link">Create an account</a>
       </p>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>FC Hub — Freelance Marketplace</span>
+      <span data-i18n="meta.footer_text">F2C HUB — Algerian Freelance Marketplace (DZD &amp; Edahabia)</span>
       <div class="footer-links">
-        <a href="/index.html">Home</a>
-        <a href="/search.html">Search Services</a>
+        <a href="/index.html" data-i18n="nav.home">Home</a>
+        <a href="/search.html" data-i18n="nav.search">Search Services</a>
       </div>
     </div>
   </footer>
@@ -53,6 +55,7 @@
   <script src="/js/i18n.js"></script>
   <script src="/js/api.js"></script>
   <script src="/js/navbar.js"></script>
+  <script src="/js/assistant.js"></script>
   <script src="/js/auth.js"></script>
 </body>
 </html>

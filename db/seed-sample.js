@@ -71,7 +71,7 @@ async function seedSampleData() {
           'I will build a clean, fast, and security-hardened web application with responsive layouts, REST API routes, and SQLite database storage tailored to your business workflow.',
         category: 'web_dev',
         skills: 'html, css, javascript, nodejs, express, sqlite',
-        price: 180,
+        price: 25000,
         deliveryDays: 5
       },
       {
@@ -81,7 +81,7 @@ async function seedSampleData() {
           'Complete brand package including an original vector logo, cohesive color palette, typography pairing, and social/web usage guidelines delivered cleanly.',
         category: 'branding',
         skills: 'logo_design, branding, typography, figma, color_systems',
-        price: 140,
+        price: 18000,
         deliveryDays: 4
       },
       {
@@ -91,7 +91,7 @@ async function seedSampleData() {
           'Accessible, mobile-first landing page built in semantic HTML and modern CSS with keyboard-friendly navigation, crisp animations, and reduced-motion fallbacks.',
         category: 'web_dev',
         skills: 'html, css, accessibility, ui_design, vanilla_js',
-        price: 120,
+        price: 16000,
         deliveryDays: 3
       },
       {
@@ -101,7 +101,7 @@ async function seedSampleData() {
           'User-centered wireframe and polished interactive prototype for your SaaS product or marketplace dashboard with clear hierarchy and responsive breakpoints.',
         category: 'ui_ux',
         skills: 'figma, wireframing, ui_design, prototyping, design_systems',
-        price: 220,
+        price: 30000,
         deliveryDays: 6
       },
       {
@@ -111,7 +111,7 @@ async function seedSampleData() {
           'Full review and fix of authentication, bcrypt hashing, CSRF tokens, XSS prevention, Helmet headers, rate limiting, and SQLite parameterized queries.',
         category: 'web_dev',
         skills: 'nodejs, express, security, sqlite, authentication',
-        price: 150,
+        price: 20000,
         deliveryDays: 2
       },
       {
@@ -121,7 +121,7 @@ async function seedSampleData() {
           'Bespoke lightweight animated hero visual with a matching high-res still fallback for reduced-motion accessibility compliance.',
         category: 'video_motion',
         skills: 'motion_graphics, gif_animation, css_motion, illustration',
-        price: 95,
+        price: 12000,
         deliveryDays: 3
       },
       {
@@ -131,7 +131,7 @@ async function seedSampleData() {
           'Clear, persuasive landing page headlines, onboarding flows, and helpful error messages written for clarity and user trust.',
         category: 'writing_content',
         skills: 'ux_writing, copywriting, landing_pages, product_messaging',
-        price: 75,
+        price: 9500,
         deliveryDays: 2
       },
       {
@@ -141,7 +141,7 @@ async function seedSampleData() {
           'Audit and optimize images, CSS delivery, semantic tags, and server caching so your site scores 95+ on Lighthouse performance and accessibility.',
         category: 'marketing_seo',
         skills: 'seo, performance, accessibility, html, analytics',
-        price: 110,
+        price: 14500,
         deliveryDays: 4
       }
     ];
