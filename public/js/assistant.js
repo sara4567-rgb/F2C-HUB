@@ -80,6 +80,7 @@
 
   function syncLabels() {
     if (fabLabelEl) fabLabelEl.textContent = t('assistant.fab_label');
+    if (panelEl) panelEl.setAttribute('aria-label', t('assistant.title'));
     if (titleEl) titleEl.textContent = t('assistant.title');
     if (subtitleEl) subtitleEl.textContent = t('assistant.subtitle');
     if (closeBtnEl) closeBtnEl.setAttribute('aria-label', t('assistant.close_label'));
