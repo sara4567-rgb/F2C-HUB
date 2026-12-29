@@ -129,6 +129,7 @@
     currentDict = cache[currentLang] || cache.en || {};
     applyDocumentAttributes(currentLang);
     applyStaticTranslations();
+    window.dispatchEvent(new CustomEvent('fh:i18nready', { detail: { lang: currentLang } }));
     return currentLang;
   }
 

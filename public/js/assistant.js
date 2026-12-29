@@ -14,7 +14,14 @@
   var chipsWrapEl = null;
 
   function t(key, params) {
-    return window.FHI18n ? window.FHI18n.t(key, params) : key;
+    if (!window.FHI18n) return '';
+    var val = window.FHI18n.t(key, params);
+    if (val === key) {
+      var lang = window.FHI18n.getLang ? window.FHI18n.getLang() : 'en';
+      if (key === 'assistant.fab_label') return lang === 'ar' ? 'المساعد الذكي' : lang === 'fr' ? 'Assistant IA' : 'AI Assistant';
+      return '';
+    }
+    return val;
   }
 
   function createChatIcon() {
@@ -186,14 +193,11 @@
 
     syncLabels();
 
-    window.addEventListener('fh:langchange', function () {
-      syncLabels();
-    });
+    window.addEventListener('fh:i18nready', syncLabels);
+    window.addEventListener('fh:langchange', syncLabels);
   }
 
   document.addEventListener('DOMContentLoaded', function () {
     mountWidget();
-    // Wait briefly so i18n finishes loading before syncing labels
-    setTimeout(syncLabels, 150);
   });
 })();
