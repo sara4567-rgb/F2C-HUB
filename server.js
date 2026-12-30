@@ -13,6 +13,8 @@ const authRoutes = require('./src/routes/auth.routes');
 const servicesRoutes = require('./src/routes/services.routes');
 const messagesRoutes = require('./src/routes/messages.routes');
 const ordersRoutes = require('./src/routes/orders.routes');
+const chatRoutes = require('./src/routes/chat.routes');
+const testsRoutes = require('./src/routes/tests.routes');
 const assistantRoutes = require('./src/routes/assistant.routes');
 const adminRoutes = require('./src/routes/admin.routes');
 
@@ -100,6 +102,8 @@ app.use('/api', authRoutes);
 app.use('/api', servicesRoutes);
 app.use('/api', messagesRoutes);
 app.use('/api', ordersRoutes);
+app.use('/api', chatRoutes);
+app.use('/api', testsRoutes);
 app.use('/api', assistantRoutes);
 app.use('/api/admin', adminRoutes);
 

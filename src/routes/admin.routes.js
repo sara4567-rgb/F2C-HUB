@@ -15,6 +15,12 @@ router.get('/overview', (req, res) => {
   const totalServices = db.prepare('SELECT COUNT(*) AS count FROM services').get().count;
   const totalMessages = db.prepare('SELECT COUNT(*) AS count FROM messages').get().count;
   const totalOrders = db.prepare('SELECT COUNT(*) AS count FROM orders').get().count;
+  const escrowedTotalDzd = db
+    .prepare("SELECT COALESCE(SUM(amount_dzd), 0) AS total FROM orders WHERE escrow_status = 'escrowed'")
+    .get().total;
+  const platformRevenueDzd = db
+    .prepare("SELECT COALESCE(SUM(platform_fee_dzd), 0) AS total FROM orders WHERE escrow_status = 'released'")
+    .get().total;
 
   res.json({
     stats: {
@@ -22,7 +28,9 @@ router.get('/overview', (req, res) => {
       blockedUsers,
       totalServices,
       totalMessages,
-      totalOrders
+      totalOrders,
+      escrowedTotalDzd,
+      platformRevenueDzd
     }
   });
 });
@@ -144,6 +152,8 @@ router.get('/orders', (req, res) => {
   const orders = db
     .prepare(
       `SELECT o.id, o.order_ref, o.buyer_name, o.buyer_email, o.amount_dzd,
+              o.platform_fee_dzd, o.net_freelancer_dzd, o.escrow_status,
+              o.freelancer_delivered, o.client_received,
               o.payment_method, o.payment_status, o.receipt_ref, o.created_at,
               s.title AS service_title, u.name AS freelancer_name
        FROM orders o

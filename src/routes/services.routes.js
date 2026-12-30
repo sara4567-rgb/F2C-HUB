@@ -58,14 +58,14 @@ router.get('/services', (req, res) => {
     if (aliasToken) {
       const aliasPattern = `%${escapeLike(aliasToken)}%`;
       whereClauses.push(
-        "(LOWER(s.title) LIKE ? ESCAPE '\\' OR LOWER(s.description) LIKE ? ESCAPE '\\' OR LOWER(s.skills) LIKE ? ESCAPE '\\' OR LOWER(s.category) LIKE ? ESCAPE '\\' OR LOWER(u.name) LIKE ? ESCAPE '\\' OR LOWER(s.category) LIKE ? ESCAPE '\\' OR LOWER(s.skills) LIKE ? ESCAPE '\\')"
+        "(LOWER(s.title) LIKE ? ESCAPE '\\' OR LOWER(s.title_ar) LIKE ? ESCAPE '\\' OR LOWER(s.title_fr) LIKE ? ESCAPE '\\' OR LOWER(s.description) LIKE ? ESCAPE '\\' OR LOWER(s.description_ar) LIKE ? ESCAPE '\\' OR LOWER(s.description_fr) LIKE ? ESCAPE '\\' OR LOWER(s.skills) LIKE ? ESCAPE '\\' OR LOWER(s.category) LIKE ? ESCAPE '\\' OR LOWER(u.name) LIKE ? ESCAPE '\\' OR LOWER(s.category) LIKE ? ESCAPE '\\' OR LOWER(s.skills) LIKE ? ESCAPE '\\')"
       );
-      params.push(pattern, pattern, pattern, pattern, pattern, aliasPattern, aliasPattern);
+      params.push(pattern, pattern, pattern, pattern, pattern, pattern, pattern, pattern, pattern, aliasPattern, aliasPattern);
     } else {
       whereClauses.push(
-        "(LOWER(s.title) LIKE ? ESCAPE '\\' OR LOWER(s.description) LIKE ? ESCAPE '\\' OR LOWER(s.skills) LIKE ? ESCAPE '\\' OR LOWER(s.category) LIKE ? ESCAPE '\\' OR LOWER(u.name) LIKE ? ESCAPE '\\')"
+        "(LOWER(s.title) LIKE ? ESCAPE '\\' OR LOWER(s.title_ar) LIKE ? ESCAPE '\\' OR LOWER(s.title_fr) LIKE ? ESCAPE '\\' OR LOWER(s.description) LIKE ? ESCAPE '\\' OR LOWER(s.description_ar) LIKE ? ESCAPE '\\' OR LOWER(s.description_fr) LIKE ? ESCAPE '\\' OR LOWER(s.skills) LIKE ? ESCAPE '\\' OR LOWER(s.category) LIKE ? ESCAPE '\\' OR LOWER(u.name) LIKE ? ESCAPE '\\')"
       );
-      params.push(pattern, pattern, pattern, pattern, pattern);
+      params.push(pattern, pattern, pattern, pattern, pattern, pattern, pattern, pattern, pattern);
     }
   }
 
@@ -107,10 +107,11 @@ router.get('/services', (req, res) => {
 
   const whereSql = whereClauses.join(' AND ');
 
-  let orderSql = 's.created_at DESC, s.id DESC';
-  if (sort === 'price_asc') orderSql = 's.price ASC, s.id DESC';
-  else if (sort === 'price_desc') orderSql = 's.price DESC, s.id DESC';
-  else if (sort === 'fastest') orderSql = 's.delivery_days ASC, s.price ASC';
+  // Default ranking boosts freelancers who pass skill tests & reach higher levels!
+  let orderSql = 'u.freelancer_level DESC, u.xp_points DESC, s.created_at DESC, s.id DESC';
+  if (sort === 'price_asc') orderSql = 's.price ASC, u.freelancer_level DESC';
+  else if (sort === 'price_desc') orderSql = 's.price DESC, u.freelancer_level DESC';
+  else if (sort === 'fastest') orderSql = 's.delivery_days ASC, u.freelancer_level DESC, s.price ASC';
 
   const countRow = db
     .prepare(
@@ -128,9 +129,11 @@ router.get('/services', (req, res) => {
 
   const services = db
     .prepare(
-      `SELECT s.id, s.freelancer_id, s.title, s.description, s.category, s.skills,
-              s.price, s.delivery_days, s.created_at, s.updated_at,
-              u.name AS freelancer_name, u.bio AS freelancer_bio
+      `SELECT s.id, s.freelancer_id, s.title, s.description,
+              s.title_ar, s.title_fr, s.description_ar, s.description_fr,
+              s.category, s.skills, s.price, s.delivery_days, s.created_at, s.updated_at,
+              u.name AS freelancer_name, u.bio AS freelancer_bio,
+              u.freelancer_level, u.xp_points, u.tests_passed
        FROM services s
        JOIN users u ON u.id = s.freelancer_id
        WHERE ${whereSql}
@@ -175,9 +178,12 @@ router.get('/services/:id', (req, res) => {
 
   const service = db
     .prepare(
-      `SELECT s.id, s.freelancer_id, s.title, s.description, s.category, s.skills,
-              s.price, s.delivery_days, s.created_at, s.updated_at,
-              u.name AS freelancer_name, u.bio AS freelancer_bio, u.created_at AS freelancer_since, u.is_blocked
+      `SELECT s.id, s.freelancer_id, s.title, s.description,
+              s.title_ar, s.title_fr, s.description_ar, s.description_fr,
+              s.category, s.skills, s.price, s.delivery_days, s.created_at, s.updated_at,
+              u.name AS freelancer_name, u.bio AS freelancer_bio,
+              u.freelancer_level, u.xp_points, u.tests_passed,
+              u.created_at AS freelancer_since, u.is_blocked
        FROM services s
        JOIN users u ON u.id = s.freelancer_id
        WHERE s.id = ?`

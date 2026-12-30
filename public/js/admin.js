@@ -48,6 +48,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       document.getElementById('stat-services').textContent = String(overview.stats.totalServices);
       document.getElementById('stat-messages').textContent = String(overview.stats.totalMessages);
       document.getElementById('stat-orders').textContent = String(overview.stats.totalOrders || 0);
+      document.getElementById('stat-escrow').textContent = window.FHApi.formatPrice(overview.stats.escrowedTotalDzd || 0);
+      document.getElementById('stat-revenue').textContent = window.FHApi.formatPrice(overview.stats.platformRevenueDzd || 0);
 
       cachedUsers = usersData.users || [];
       cachedServices = servicesData.services || [];
@@ -201,13 +203,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       tr.appendChild(window.FHApi.el('td', '', window.FHApi.formatPrice(o.amount_dzd)));
 
       const statusTd = document.createElement('td');
-      const badgeCls = o.payment_status === 'paid' ? 'badge badge-success' : o.payment_status === 'cancelled' ? 'badge badge-danger' : 'badge badge-gold';
-      const badgeTxt = o.payment_status === 'paid' ? t('payment.status_paid') : o.payment_status === 'cancelled' ? t('payment.status_cancelled') : t('payment.status_pending');
+      const isReleased = o.escrow_status === 'released';
+      const isCancelled = o.escrow_status === 'cancelled';
+      const badgeCls = isReleased ? 'badge badge-success' : isCancelled ? 'badge badge-danger' : 'badge badge-gold';
+      const badgeTxt = isReleased ? t('escrow.status_released') : isCancelled ? t('escrow.status_cancelled') : t('escrow.status_escrowed');
       statusTd.appendChild(window.FHApi.el('span', badgeCls, badgeTxt));
       tr.appendChild(statusTd);
 
       const actionTd = document.createElement('td');
-      if (o.payment_status === 'pending_confirmation') {
+      if (o.escrow_status === 'escrowed') {
         const wrap = window.FHApi.el('div', 'row-actions');
         const paidBtn = window.FHApi.el('button', 'btn btn-primary btn-sm', t('payment.mark_paid'));
         paidBtn.type = 'button';

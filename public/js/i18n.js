@@ -68,6 +68,13 @@
     return typeof translated === 'string' ? translated : normalized;
   }
 
+  function getServiceText(service, field) {
+    if (!service) return '';
+    if (currentLang === 'ar' && service[field + '_ar']) return service[field + '_ar'];
+    if (currentLang === 'fr' && service[field + '_fr']) return service[field + '_fr'];
+    return service[field] || service[field + '_ar'] || service[field + '_fr'] || '';
+  }
+
   function formatPrice(amount) {
     var num = Number(amount);
     if (!Number.isFinite(num)) return String(amount || '');
@@ -154,6 +161,7 @@
     t: t,
     tCategory: tCategory,
     tSkill: tSkill,
+    getServiceText: getServiceText,
     formatPrice: formatPrice,
     formatDate: formatDate,
     applyStaticTranslations: applyStaticTranslations

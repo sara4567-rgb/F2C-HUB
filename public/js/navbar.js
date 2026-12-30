@@ -110,14 +110,14 @@
 
     var container = window.FHApi.el('div', 'container navbar');
 
-    // Brand logo + name (F2C HUB)
+    // Brand logo + name (user's original fc icon + F2C HUB wordmark)
     var brand = document.createElement('a');
     brand.href = '/index.html';
     brand.className = 'brand-link';
     var logoImg = document.createElement('img');
-    logoImg.src = '/assets/logo.svg';
+    logoImg.src = '/assets/logo.png';
     logoImg.alt = 'F2C HUB';
-    logoImg.className = 'brand-logo-svg';
+    logoImg.className = 'brand-logo';
     var brandText = window.FHApi.el('span', 'brand-wordmark');
     brandText.setAttribute('dir', 'ltr');
     var f2cSpan = document.createElement('span');
@@ -299,27 +299,37 @@
     }
   }
 
-  // Reusable service card builder using safe DOM APIs, translated taxonomy keys, and dir="auto" user text
+  // Reusable service card builder using safe DOM APIs, localized title/desc/taxonomy, level badge, and dir="auto" user text
   function createServiceCard(service) {
     var el = window.FHApi.el;
     var i18n = window.FHI18n;
     var card = el('article', 'card service-card');
 
     var top = el('div');
+    var badgesRow = el('div', 'row-actions justify-between mb-05');
     var catLabel = i18n ? i18n.tCategory(service.category) : service.category;
-    top.appendChild(el('span', 'badge', catLabel));
+    badgesRow.appendChild(el('span', 'badge', catLabel));
+
+    var levelNum = Number(service.freelancer_level) || 1;
+    if (levelNum > 1 || Number(service.tests_passed) > 0) {
+      badgesRow.appendChild(el('span', 'badge badge-level', t('tests.level_badge', { level: levelNum })));
+    }
+    top.appendChild(badgesRow);
+
+    var localizedTitle = i18n && i18n.getServiceText ? i18n.getServiceText(service, 'title') : service.title;
+    var localizedDesc = i18n && i18n.getServiceText ? i18n.getServiceText(service, 'description') : service.description;
 
     var title = el('h3', 'service-title');
     var titleLink = document.createElement('a');
     titleLink.href = '/service.html?id=' + encodeURIComponent(service.id);
     titleLink.setAttribute('dir', 'auto');
-    titleLink.textContent = service.title;
+    titleLink.textContent = localizedTitle;
     title.appendChild(titleLink);
     top.appendChild(title);
 
-    var summaryText = service.description.length > 125
-      ? service.description.slice(0, 122) + '...'
-      : service.description;
+    var summaryText = localizedDesc.length > 125
+      ? localizedDesc.slice(0, 122) + '...'
+      : localizedDesc;
     var descEl = el('p', 'service-desc', summaryText);
     descEl.setAttribute('dir', 'auto');
     top.appendChild(descEl);

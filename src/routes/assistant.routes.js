@@ -52,22 +52,22 @@ function getTopServices(category, limit = 3) {
   if (category) {
     return db
       .prepare(
-        `SELECT s.id, s.title, s.price, s.delivery_days, s.category, u.name AS freelancer_name
+        `SELECT s.id, s.title, s.title_ar, s.title_fr, s.price, s.delivery_days, s.category, u.name AS freelancer_name
          FROM services s
          JOIN users u ON u.id = s.freelancer_id
          WHERE u.is_blocked = 0 AND s.category = ?
-         ORDER BY s.price ASC
+         ORDER BY u.freelancer_level DESC, s.price ASC
          LIMIT ?`
       )
       .all(category, limit);
   }
   return db
     .prepare(
-      `SELECT s.id, s.title, s.price, s.delivery_days, s.category, u.name AS freelancer_name
+      `SELECT s.id, s.title, s.title_ar, s.title_fr, s.price, s.delivery_days, s.category, u.name AS freelancer_name
        FROM services s
        JOIN users u ON u.id = s.freelancer_id
        WHERE u.is_blocked = 0
-       ORDER BY s.created_at DESC, s.id DESC
+       ORDER BY u.freelancer_level DESC, s.created_at DESC, s.id DESC
        LIMIT ?`
     )
     .all(limit);
@@ -75,7 +75,7 @@ function getTopServices(category, limit = 3) {
 
 function toSuggestionLinks(services, lang) {
   return services.map((s) => ({
-    title: s.title,
+    title: lang === 'ar' && s.title_ar ? s.title_ar : lang === 'fr' && s.title_fr ? s.title_fr : s.title,
     url: `/service.html?id=${encodeURIComponent(s.id)}`,
     meta:
       lang === 'ar'
@@ -93,10 +93,10 @@ function buildLocalReply(message, lang) {
   if (/(ذهب|ذهبية|دينار|دفع|بريدي|سعر|بطاقة|edahabia|baridi|dzd|da|pay|paiement|prix|price|card|carte|satim|chargily)/i.test(lower)) {
     const reply =
       lang === 'ar'
-        ? 'جميع الأسعار في F2C HUB معروضة بالدينار الجزائري (د.ج).\nلطلب أي خدمة:\n1. افتح صفحة الخدمة.\n2. اختر الدفع بالبطاقة الذهبية (أو تحويل بريدي موب).\n3. أدخل اسمك وبريدك (ورقم الوصل إن وُجد) لتحصل فوراً على رقم مرجعي للطلب.\nملاحظة أمنية: لا تطلب المنصة أبداً رقم البطاقة أو رمز CVV.'
+        ? 'جميع الأسعار في F2C HUB معروضة بالدينار الجزائري (د.ج).\nلطلب أي خدمة:\n1. افتح صفحة الخدمة واختر البطاقة الذهبية أو بريدي موب.\n2. يبقى المبلغ محفوظاً ومحمياً في ضمان المنصة (Escrow) حتى يؤكد الطرفان:\n   • المستقل يضغط «تم تسليم الطلبية»\n   • الزبون يضغط «تم استلام الطلبية»\n3. عندها يُحوَّل 97% إلى محفظة المستقل وتُقتطع عمولة شفافة 3% لحساب صاحب المنصة.'
         : lang === 'fr'
-        ? 'Tous les prix sur F2C HUB sont affichés en Dinar algérien (DA).\nPour commander :\n1. Ouvrez la page du service.\n2. Choisissez la carte Edahabia (ou virement BaridiMob).\n3. Indiquez votre nom et e-mail pour recevoir votre référence de commande.\nSécurité : nous ne demandons jamais votre numéro de carte ni votre CVV.'
-        : 'All services on F2C HUB are priced in Algerian Dinar (DZD).\nTo order:\n1. Open any service page.\n2. Choose Edahabia card (or BaridiMob transfer).\n3. Submit your name and email (plus optional receipt ID) to get an instant order reference.\nFor security, we never ask for card numbers or CVV codes.';
+        ? 'Tous les prix sur F2C HUB sont en Dinar algérien (DA).\n1. Choisissez la carte Edahabia ou BaridiMob.\n2. L\'argent reste protégé en séquestre (Escrow) jusqu\'à la double confirmation (livraison par le freelance + réception par le client).\n3. 97% vont au freelance et 3% de commission transparente vont à la plateforme.'
+        : 'All prices on F2C HUB are in Algerian Dinar (DZD).\n1. Choose Edahabia card or BaridiMob.\n2. Funds stay protected in platform escrow until BOTH parties confirm (freelancer delivers + client receives).\n3. 97% goes to the freelancer wallet and a transparent 3% fee goes to the platform owner.';
     return {
       reply,
       suggestions: [{ title: lang === 'ar' ? 'تصفح الخدمات والأسعار بالدينار' : lang === 'fr' ? 'Parcourir les services en DA' : 'Browse services in DZD', url: '/search.html' }]

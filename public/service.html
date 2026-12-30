@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Service Details — F2C HUB</title>
-  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/logo.png" type="image/png">
   <script src="/js/theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,7 +24,10 @@
     <div id="service-layout" class="grid-2 align-start hidden">
       <!-- Left: Full Service Info -->
       <article class="card">
-        <span id="svc-category" class="badge"></span>
+        <div class="row-actions justify-between mb-05">
+          <span id="svc-category" class="badge"></span>
+          <span id="svc-level" class="badge badge-level hidden"></span>
+        </div>
         <h1 id="svc-title" class="mt-075" dir="auto"></h1>
 
         <div class="service-meta-strip">
@@ -52,6 +55,7 @@
           <h3 data-i18n="service.about_freelancer">About the freelancer</h3>
           <p id="svc-freelancer-name" class="fw-700 mb-025" dir="auto"></p>
           <p id="svc-freelancer-bio" class="section-subtitle" dir="auto"></p>
+          <button type="button" id="start-chat-btn" class="btn btn-outline btn-sm mt-075" data-i18n="chat.start_chat_btn">Chat with Freelancer</button>
         </div>
       </article>
 
@@ -63,10 +67,24 @@
             <span class="edahabia-chip-badge" data-i18n="payment.badge">Edahabia Card · DZD</span>
           </div>
 
-          <div class="order-summary-line">
-            <span data-i18n="payment.amount_label">Total amount</span>
-            <span id="order-amount" class="service-price"></span>
+          <div class="escrow-split-box">
+            <div class="escrow-split-row">
+              <span data-i18n="escrow.gross_amount">Order Total (100%)</span>
+              <strong id="order-amount"></strong>
+            </div>
+            <div class="escrow-split-row is-fee">
+              <span data-i18n="escrow.fee_amount">Transparent Platform Fee (3%)</span>
+              <span id="order-fee-amount"></span>
+            </div>
+            <div class="escrow-split-row is-net">
+              <span data-i18n="escrow.net_payout">Freelancer Net Payout (97%)</span>
+              <span id="order-net-amount"></span>
+            </div>
           </div>
+
+          <p class="payment-note" data-i18n="escrow.protected_note">
+            Funds stay safely protected inside F2C HUB escrow and release ONLY after BOTH parties confirm (delivery + receipt), with a transparent 3% commission routed to the platform owner.
+          </p>
 
           <div id="order-alert" class="alert hidden" role="alert"></div>
           <div id="order-ref-output" class="order-ref-box hidden"></div>

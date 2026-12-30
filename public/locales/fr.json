@@ -38,7 +38,6 @@
     "cta_freelancer": "Devenir freelance",
     "trust_dzd": "Prix en Dinar (DA)",
     "trust_edahabia": "Edahabia & BaridiMob",
-    "trust_security": "Protégé CSRF, CSP & Bcrypt",
     "categories_heading": "Explorer par catégorie",
     "categories_subtitle": "Accédez directement aux résultats filtrés de la plateforme.",
     "view_all": "Voir tous les services →",
@@ -268,7 +267,9 @@
     "no_services": "Aucun service trouvé.",
     "no_orders": "Aucune commande trouvée.",
     "blocked_suffix": "{name} (Bloqué)",
-    "access_denied": "Accès refusé : rôle administrateur requis."
+    "access_denied": "Accès refusé : rôle administrateur requis.",
+    "stat_escrow": "Fonds en séquestre",
+    "stat_revenue": "Portefeuille Plateforme (3%)"
   },
   "categories": {
     "web_dev": "Développement Web",
@@ -381,6 +382,64 @@
     "user_blocked": "L'utilisateur a été bloqué.",
     "user_unblocked": "L'utilisateur a été débloqué.",
     "user_deleted": "Utilisateur et données associées supprimés.",
-    "admin_service_deleted": "Service supprimé par l'administrateur."
+    "admin_service_deleted": "Service supprimé par l'administrateur.",
+    "escrow_released": "Double confirmation réussie ! 97% versés au freelance et 3% de frais plateforme.",
+    "delivery_confirmed": "Livraison confirmée. En attente du client.",
+    "receipt_confirmed": "Réception confirmée. En attente du freelance."
+  },
+  "escrow": {
+    "heading": "Séquestre & Portefeuille",
+    "wallet_balance": "Solde disponible",
+    "escrowed_balance": "Protégé en séquestre",
+    "platform_fees": "Frais plateforme (3%)",
+    "gross_amount": "Total commande (100%)",
+    "fee_amount": "Commission plateforme (3%)",
+    "net_payout": "Net freelance (97%)",
+    "status_escrowed": "Protégé en séquestre",
+    "status_released": "Versé au freelance",
+    "status_cancelled": "Annulé & remboursé",
+    "confirm_delivery": "Commande livrée",
+    "confirm_receipt": "Commande reçue",
+    "delivery_done": "Livraison confirmée ✓",
+    "receipt_done": "Réception confirmée ✓",
+    "waiting_client": "En attente de confirmation client",
+    "waiting_freelancer": "En attente de confirmation freelance",
+    "protected_note": "Les fonds restent protégés sur F2C HUB jusqu'à la double confirmation (livraison + réception), avec 3% de commission transparente versée au propriétaire de la plateforme.",
+    "fee_breakdown_short": "Total : {gross} · frais 3% : {fee} · net : {net}"
+  },
+  "chat": {
+    "tab_label": "Chat direct",
+    "heading": "Messagerie projet",
+    "start_chat_btn": "Discuter avec le freelance",
+    "login_to_chat": "Connectez-vous pour discuter",
+    "no_conversations": "Aucune conversation. Ouvrez un service pour démarrer un chat.",
+    "select_conv": "Sélectionnez une conversation.",
+    "placeholder": "Écrivez un message pour convenir des détails...",
+    "send_btn": "Envoyer",
+    "refresh_btn": "Actualiser"
+  },
+  "tests": {
+    "tab_label": "Tests de niveau",
+    "heading": "Tests de compétences pour progresser",
+    "subtitle": "Réussissez les tests par catégorie (70%+) pour augmenter votre niveau et apparaître en tête des résultats.",
+    "level_badge": "Niveau {level} ★",
+    "level_label": "Votre niveau",
+    "xp_label": "Points XP",
+    "passed_label": "Tests réussis",
+    "start_btn": "Démarrer le test",
+    "retake_btn": "Refaire le test",
+    "submit_btn": "Valider",
+    "cancel_btn": "Annuler",
+    "passed_badge": "Réussi ✓",
+    "not_passed": "Non réussi",
+    "best_score": "Meilleur score : {score}%",
+    "result_pass": "Bravo ! Score : {score}% (+{xp} XP).",
+    "result_fail": "Score : {score}%. Il faut {pass}% pour réussir, réessayez !"
+  },
+  "guide": {
+    "freelancer_title": "Guide rapide Freelance — F2C HUB",
+    "freelancer_steps": "1) Publiez vos services en DA · 2) Réussissez les tests de niveau · 3) Discutez via le Chat direct · 4) Cliquez sur Commande livrée pour recevoir 97% après confirmation client (3% frais).",
+    "client_title": "Guide rapide Client — F2C HUB",
+    "client_steps": "1) Choisissez un service selon le niveau · 2) Échangez via le Chat direct · 3) Payez par Edahabia/BaridiMob (fonds protégés en séquestre) · 4) Cliquez sur Commande reçue."
   }
 }

@@ -3,6 +3,7 @@ const path = require('node:path');
 const bcrypt = require('bcryptjs');
 require('dotenv').config({ path: path.resolve(__dirname, '..', '.env') });
 const db = require('./database');
+const { SAMPLE_SERVICE_TRANSLATIONS } = require('../src/constants/sample-translations');
 
 const BCRYPT_ROUNDS = 10;
 
@@ -187,6 +188,20 @@ async function seedSampleData() {
   } else {
     console.log('Sample services already present; skipped duplicate insertion.');
   }
+
+  const updTrans = db.prepare(`
+    UPDATE services
+    SET title_ar = CASE WHEN title_ar = '' THEN ? ELSE title_ar END,
+        description_ar = CASE WHEN description_ar = '' THEN ? ELSE description_ar END,
+        title_fr = CASE WHEN title_fr = '' THEN ? ELSE title_fr END,
+        description_fr = CASE WHEN description_fr = '' THEN ? ELSE description_fr END
+    WHERE title = ?
+  `);
+  for (const t of SAMPLE_SERVICE_TRANSLATIONS) {
+    updTrans.run(t.title_ar, t.description_ar, t.title_fr, t.description_fr, t.matchTitle);
+  }
+  db.prepare("UPDATE users SET freelancer_level = 3, xp_points = 240, tests_passed = 2 WHERE email = 'karim@freelance.test' AND xp_points = 0").run();
+  db.prepare("UPDATE users SET freelancer_level = 2, xp_points = 120, tests_passed = 1 WHERE email = 'nadia@freelance.test' AND xp_points = 0").run();
 
   console.log('Sample accounts ready (password for all demo accounts: DemoUser123!):');
   console.log('  Freelancers: nadia@freelance.test, karim@freelance.test, yasmine@freelance.test');

@@ -1,4 +1,4 @@
-// Service Details, Edahabia Order Form & Contact Form page controller
+// Service Details, Localized Content, Escrow Edahabia Checkout, Direct Chat CTA & Contact Form
 document.addEventListener('DOMContentLoaded', async () => {
   await window.FHUI.renderNavbar();
 
@@ -10,6 +10,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const contactAlert = document.getElementById('contact-alert');
   const contactForm = document.getElementById('contact-form');
   const sendBtn = document.getElementById('send-btn');
+  const startChatBtn = document.getElementById('start-chat-btn');
 
   const orderAlert = document.getElementById('order-alert');
   const orderRefBox = document.getElementById('order-ref-output');
@@ -27,18 +28,30 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!currentService) return;
     const svc = currentService;
     const i18n = window.FHI18n;
+    const locTitle = i18n && i18n.getServiceText ? i18n.getServiceText(svc, 'title') : svc.title;
+    const locDesc = i18n && i18n.getServiceText ? i18n.getServiceText(svc, 'description') : svc.description;
 
-    document.title = `${svc.title} — F2C HUB`;
+    document.title = `${locTitle} — F2C HUB`;
     document.getElementById('svc-category').textContent = i18n ? i18n.tCategory(svc.category) : svc.category;
-    document.getElementById('svc-title').textContent = svc.title;
-    const formattedPrice = window.FHApi.formatPrice(svc.price);
-    document.getElementById('svc-price').textContent = formattedPrice;
-    document.getElementById('order-amount').textContent = formattedPrice;
+
+    const levelEl = document.getElementById('svc-level');
+    const levelNum = Number(svc.freelancer_level) || 1;
+    levelEl.textContent = t('tests.level_badge', { level: levelNum });
+    levelEl.classList.remove('hidden');
+
+    document.getElementById('svc-title').textContent = locTitle;
+    const fee = Math.round(svc.price * 0.03);
+    const net = svc.price - fee;
+    document.getElementById('svc-price').textContent = window.FHApi.formatPrice(svc.price);
+    document.getElementById('order-amount').textContent = window.FHApi.formatPrice(svc.price);
+    document.getElementById('order-fee-amount').textContent = window.FHApi.formatPrice(fee);
+    document.getElementById('order-net-amount').textContent = window.FHApi.formatPrice(net);
+
     document.getElementById('svc-delivery').textContent = svc.delivery_days === 1
       ? t('service.days_one')
       : t('service.days_many', { days: svc.delivery_days });
     document.getElementById('svc-date').textContent = window.FHApi.formatDate(svc.created_at);
-    document.getElementById('svc-description').textContent = svc.description;
+    document.getElementById('svc-description').textContent = locDesc;
     document.getElementById('svc-freelancer-name').textContent = svc.freelancer_name;
     document.getElementById('svc-freelancer-bio').textContent =
       svc.freelancer_bio || t('service.default_bio');
@@ -57,6 +70,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (lastOrderRef) {
       orderRefBox.textContent = `${t('payment.ref_label')}: ${lastOrderRef}`;
     }
+
+    if (startChatBtn) {
+      startChatBtn.textContent = window.FHApi.state.user
+        ? t('chat.start_chat_btn')
+        : t('chat.login_to_chat');
+    }
   }
 
   window.addEventListener('fh:langchange', renderService);
@@ -71,13 +90,32 @@ document.addEventListener('DOMContentLoaded', async () => {
     currentService = data.service;
     renderService();
 
-    // Pre-fill name & email if user is already logged in
     const currentUser = window.FHApi.state.user;
     if (currentUser) {
       document.getElementById('sender_name').value = currentUser.name;
       document.getElementById('sender_email').value = currentUser.email;
       document.getElementById('buyer_name').value = currentUser.name;
       document.getElementById('buyer_email').value = currentUser.email;
+    }
+
+    if (startChatBtn) {
+      startChatBtn.addEventListener('click', async () => {
+        if (!window.FHApi.state.user) {
+          window.location.href = '/login.html';
+          return;
+        }
+        startChatBtn.disabled = true;
+        try {
+          const convRes = await window.FHApi.apiRequest('/api/chat/conversations', {
+            method: 'POST',
+            body: JSON.stringify({ service_id: Number(serviceId) })
+          });
+          window.location.href = `/dashboard.html?tab=chat&conv=${encodeURIComponent(convRes.conversationId)}`;
+        } catch (err) {
+          window.FHApi.showAlert(pageAlert, err.message, 'error');
+          startChatBtn.disabled = false;
+        }
+      });
     }
 
     layout.classList.remove('hidden');

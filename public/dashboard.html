@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard — F2C HUB</title>
-  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/logo.png" type="image/png">
   <script src="/js/theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,12 +25,42 @@
     <div class="container section">
       <div id="dash-alert" class="alert hidden" role="alert"></div>
 
+      <!-- Shared Usage Guide & Wallet/Escrow Summary (shown for Client & Freelancer) -->
+      <div id="dash-overview" class="hidden">
+        <div class="guide-card">
+          <h3 id="guide-title"></h3>
+          <p id="guide-steps"></p>
+        </div>
+
+        <div class="wallet-grid">
+          <div class="card wallet-card is-gold">
+            <div class="stat-value" id="wallet-available">0 د.ج</div>
+            <div class="stat-label" data-i18n="escrow.wallet_balance">Available Balance</div>
+          </div>
+          <div class="card wallet-card is-gold">
+            <div class="stat-value" id="wallet-escrowed">0 د.ج</div>
+            <div class="stat-label" data-i18n="escrow.escrowed_balance">Protected in Escrow</div>
+          </div>
+          <div class="card wallet-card" id="wallet-fees-card">
+            <div class="stat-value" id="wallet-fees">0 د.ج</div>
+            <div class="stat-label" data-i18n="escrow.platform_fees">Platform Fees (3%)</div>
+          </div>
+          <div class="card wallet-card hidden" id="freelancer-level-card">
+            <div class="stat-value" id="freelancer-level-val">1</div>
+            <div class="stat-label" id="freelancer-xp-label" data-i18n="tests.level_label">Your Level</div>
+            <progress class="xp-bar-progress" id="xp-bar-fill" max="100" value="0"></progress>
+          </div>
+        </div>
+      </div>
+
       <!-- Freelancer Workspace -->
       <div id="freelancer-view" class="hidden">
         <div class="tabs" role="tablist">
           <button type="button" class="tab-btn active" id="tab-services" role="tab" aria-selected="true" data-i18n="dashboard.tab_services">My Services</button>
-          <button type="button" class="tab-btn" id="tab-messages" role="tab" aria-selected="false" data-i18n="dashboard.tab_messages">Messages Inbox</button>
           <button type="button" class="tab-btn" id="tab-orders" role="tab" aria-selected="false" data-i18n="dashboard.tab_orders">Edahabia Orders</button>
+          <button type="button" class="tab-btn" id="tab-chat" role="tab" aria-selected="false" data-i18n="chat.tab_label">Direct Chat</button>
+          <button type="button" class="tab-btn" id="tab-tests" role="tab" aria-selected="false" data-i18n="tests.tab_label">Skill Tests</button>
+          <button type="button" class="tab-btn" id="tab-messages" role="tab" aria-selected="false" data-i18n="dashboard.tab_messages">Messages Inbox</button>
         </div>
 
         <!-- Services Panel -->
@@ -86,43 +116,84 @@
           </div>
         </section>
 
-        <!-- Messages Panel -->
+        <!-- Orders Panel (Escrow 97%/3% Dual Confirmation) -->
+        <section id="panel-orders" class="hidden">
+          <div class="card">
+            <h2 data-i18n="dashboard.incoming_orders_title">Incoming Edahabia Orders</h2>
+            <p class="section-subtitle mb-1" data-i18n="escrow.protected_note"></p>
+            <div id="incoming-orders-list" class="stack-gap mt-1"></div>
+          </div>
+        </section>
+
+        <!-- Skill Tests Panel -->
+        <section id="panel-tests" class="hidden">
+          <div class="card">
+            <h2 data-i18n="tests.heading">Skill Tests to Level Up</h2>
+            <p class="section-subtitle mb-1" data-i18n="tests.subtitle"></p>
+            <div id="test-alert" class="alert hidden" role="alert"></div>
+            <div id="tests-grid" class="tests-grid mt-1"></div>
+            <div id="quiz-container" class="quiz-box hidden"></div>
+          </div>
+        </section>
+
+        <!-- Messages Panel (Legacy inquiries) -->
         <section id="panel-messages" class="hidden">
           <div class="card">
             <h2 data-i18n="dashboard.client_messages_title">Client Messages</h2>
             <div id="inbox-list" class="stack-gap mt-1"></div>
           </div>
         </section>
-
-        <!-- Orders Panel -->
-        <section id="panel-orders" class="hidden">
-          <div class="card">
-            <h2 data-i18n="dashboard.incoming_orders_title">Incoming Edahabia Orders</h2>
-            <div id="incoming-orders-list" class="stack-gap mt-1"></div>
-          </div>
-        </section>
       </div>
 
       <!-- Client Workspace -->
       <div id="client-view" class="hidden">
-        <div class="card mb-15">
-          <h2 data-i18n="dashboard.client_welcome">Welcome, Client</h2>
-          <p class="section-subtitle mb-1" data-i18n="dashboard.client_desc">
-            Find trusted freelancers for your next project, pay in DZD with Edahabia, and track your inquiries.
-          </p>
-          <a href="/search.html" class="btn btn-accent" data-i18n="dashboard.client_cta">Search Freelance Services</a>
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab-btn active" id="client-tab-orders" role="tab" aria-selected="true" data-i18n="dashboard.client_orders_title">My Edahabia Orders</button>
+          <button type="button" class="tab-btn" id="client-tab-chat" role="tab" aria-selected="false" data-i18n="chat.tab_label">Direct Chat</button>
+          <button type="button" class="tab-btn" id="client-tab-inquiries" role="tab" aria-selected="false" data-i18n="dashboard.sent_title">Your Sent Inquiries</button>
         </div>
 
-        <div class="card mb-15">
-          <h2 data-i18n="dashboard.client_orders_title">My Edahabia Orders</h2>
-          <div id="client-orders-list" class="stack-gap mt-1"></div>
-        </div>
+        <section id="client-panel-orders">
+          <div class="card mb-15">
+            <div class="row-actions justify-between">
+              <div>
+                <h2 class="m-0" data-i18n="dashboard.client_orders_title">My Edahabia Orders</h2>
+                <p class="section-subtitle mt-045 m-0" data-i18n="escrow.protected_note"></p>
+              </div>
+              <a href="/search.html" class="btn btn-accent btn-sm" data-i18n="dashboard.client_cta">Search Freelance Services</a>
+            </div>
+            <div id="client-orders-list" class="stack-gap mt-1"></div>
+          </div>
+        </section>
 
-        <div class="card">
-          <h2 data-i18n="dashboard.sent_title">Your Sent Inquiries</h2>
-          <div id="sent-messages-list" class="stack-gap mt-1"></div>
-        </div>
+        <section id="client-panel-inquiries" class="hidden">
+          <div class="card">
+            <h2 data-i18n="dashboard.sent_title">Your Sent Inquiries</h2>
+            <div id="sent-messages-list" class="stack-gap mt-1"></div>
+          </div>
+        </section>
       </div>
+
+      <!-- Shared Direct Chat Panel (mounted into active tab for both Client & Freelancer) -->
+      <section id="shared-chat-panel" class="hidden">
+        <div class="card">
+          <div class="row-actions justify-between mb-1">
+            <h2 class="m-0" data-i18n="chat.heading">Project Chat</h2>
+            <button type="button" id="chat-refresh-btn" class="btn btn-outline btn-sm" data-i18n="chat.refresh_btn">Refresh</button>
+          </div>
+          <div class="chat-layout">
+            <div id="chat-conv-list" class="chat-conv-list"></div>
+            <div class="chat-thread-box">
+              <div class="chat-thread-header" id="chat-thread-header" data-i18n="chat.select_conv">Select a conversation to view messages.</div>
+              <div class="chat-thread-messages" id="chat-thread-messages"></div>
+              <form class="chat-thread-form" id="chat-reply-form">
+                <input type="text" class="form-control flex-1" id="chat-reply-input" maxlength="1500" data-i18n-placeholder="chat.placeholder" placeholder="Write a message to agree on project details...">
+                <button type="submit" class="btn btn-primary btn-sm" id="chat-send-btn" data-i18n="chat.send_btn">Send</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <!-- Admin Redirect Card if Admin visits Dashboard -->
       <div id="admin-view" class="card hidden">

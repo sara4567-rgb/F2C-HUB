@@ -47,7 +47,8 @@ function sessionMiddleware(req, res, next) {
       const row = db
         .prepare(
           `SELECT s.sid, s.user_id, s.csrf_token, s.expires_at,
-                  u.id AS u_id, u.name, u.email, u.role, u.bio, u.is_blocked
+                  u.id AS u_id, u.name, u.email, u.role, u.bio, u.is_blocked,
+                  u.wallet_balance_dzd, u.freelancer_level, u.xp_points, u.tests_passed
            FROM sessions s
            LEFT JOIN users u ON u.id = s.user_id
            WHERE s.sid = ? AND s.expires_at > ?`
@@ -73,7 +74,11 @@ function sessionMiddleware(req, res, next) {
               name: row.name,
               email: row.email,
               role: row.role,
-              bio: row.bio
+              bio: row.bio,
+              wallet_balance_dzd: row.wallet_balance_dzd || 0,
+              freelancer_level: row.freelancer_level || 1,
+              xp_points: row.xp_points || 0,
+              tests_passed: row.tests_passed || 0
             }
           : null;
         return next();

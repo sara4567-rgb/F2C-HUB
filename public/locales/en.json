@@ -38,7 +38,6 @@
     "cta_freelancer": "Become a Freelancer",
     "trust_dzd": "Prices in DZD (د.ج)",
     "trust_edahabia": "Edahabia & BaridiMob",
-    "trust_security": "CSRF, CSP & Bcrypt Protected",
     "categories_heading": "Explore by Category",
     "categories_subtitle": "Jump straight into filtered marketplace results.",
     "view_all": "View all services →",
@@ -268,7 +267,9 @@
     "no_services": "No services found.",
     "no_orders": "No orders found.",
     "blocked_suffix": "{name} (Blocked)",
-    "access_denied": "Access denied: Administrator role required."
+    "access_denied": "Access denied: Administrator role required.",
+    "stat_escrow": "Funds in Escrow",
+    "stat_revenue": "Platform Owner Wallet (3%)"
   },
   "categories": {
     "web_dev": "Web Development",
@@ -381,6 +382,64 @@
     "user_blocked": "User has been blocked.",
     "user_unblocked": "User has been unblocked.",
     "user_deleted": "User and all associated data deleted.",
-    "admin_service_deleted": "Service deleted by admin."
+    "admin_service_deleted": "Service deleted by admin.",
+    "escrow_released": "Both parties confirmed! 97% released to freelancer wallet and 3% platform fee credited.",
+    "delivery_confirmed": "Delivery confirmed. Waiting for the client to confirm receipt.",
+    "receipt_confirmed": "Receipt confirmed. Waiting for the freelancer to confirm delivery."
+  },
+  "escrow": {
+    "heading": "Escrow & Wallet Summary",
+    "wallet_balance": "Available Balance",
+    "escrowed_balance": "Protected in Escrow",
+    "platform_fees": "Platform Fees (3%)",
+    "gross_amount": "Order Total (100%)",
+    "fee_amount": "Transparent Platform Fee (3%)",
+    "net_payout": "Freelancer Net Payout (97%)",
+    "status_escrowed": "Protected in Escrow",
+    "status_released": "Released to Freelancer",
+    "status_cancelled": "Cancelled & Refunded",
+    "confirm_delivery": "Order Delivered",
+    "confirm_receipt": "Order Received",
+    "delivery_done": "Delivery Confirmed ✓",
+    "receipt_done": "Receipt Confirmed ✓",
+    "waiting_client": "Waiting for client receipt confirmation",
+    "waiting_freelancer": "Waiting for freelancer delivery confirmation",
+    "protected_note": "Funds stay safely protected inside F2C HUB escrow and release ONLY after BOTH parties confirm (delivery + receipt), with a transparent 3% commission routed to the platform owner.",
+    "fee_breakdown_short": "Total: {gross} · 3% fee: {fee} · Net payout: {net}"
+  },
+  "chat": {
+    "tab_label": "Direct Chat",
+    "heading": "Project Chat",
+    "start_chat_btn": "Chat with Freelancer",
+    "login_to_chat": "Log in to start a direct chat",
+    "no_conversations": "No conversations yet. Open any service and click Chat with Freelancer.",
+    "select_conv": "Select a conversation to view messages.",
+    "placeholder": "Write a message to agree on project details...",
+    "send_btn": "Send",
+    "refresh_btn": "Refresh"
+  },
+  "tests": {
+    "tab_label": "Skill Tests",
+    "heading": "Skill Tests to Level Up",
+    "subtitle": "Pass tests for each service category (70%+) to raise your level and boost your visibility at the top of client search results.",
+    "level_badge": "Level {level} ★",
+    "level_label": "Your Level",
+    "xp_label": "XP Points",
+    "passed_label": "Tests Passed",
+    "start_btn": "Start Test",
+    "retake_btn": "Retake Test",
+    "submit_btn": "Submit Answers",
+    "cancel_btn": "Cancel",
+    "passed_badge": "Passed ✓",
+    "not_passed": "Not passed yet",
+    "best_score": "Best score: {score}%",
+    "result_pass": "Congrats! You scored {score}% and earned +{xp} XP.",
+    "result_fail": "You scored {score}%. Need {pass}% to pass—try again!"
+  },
+  "guide": {
+    "freelancer_title": "Quick Freelancer Guide — F2C HUB",
+    "freelancer_steps": "1) Publish services in DZD · 2) Pass skill tests to rank higher · 3) Agree on scope in Direct Chat · 4) Click Order Delivered to receive 97% once the client confirms receipt (3% platform fee).",
+    "client_title": "Quick Client Guide — F2C HUB",
+    "client_steps": "1) Pick a service by level & skill · 2) Discuss requirements in Direct Chat · 3) Pay via Edahabia or BaridiMob—funds stay safely held in escrow · 4) Click Order Received once satisfied."
   }
 }
